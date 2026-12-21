@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Run a zero-server k-anonymity password breach check or estimate your reclaimable iPhone photo storage right in your browser.">
   <meta name="theme-color" content="#D3DCEC">
-  <meta name="apple-itunes-app" content="app-id=6814124358">
+  <meta name="apple-itunes-app" content="app-id=6814124358, app-argument=https://cleansight.ai/tools/">
   <link rel="canonical" href="https://cleansight.ai/tools/">
   <link rel="alternate" hreflang="en" href="https://cleansight.ai/tools/">
   <link rel="alternate" hreflang="ar" href="https://cleansight.ai/ar/tools/">
@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/site.css?v=2d7f7848ff">
+  <link rel="stylesheet" href="/assets/site.css?v=800b95c1ae">
 </head>
 <body>
   <div class="aurora" aria-hidden="true"></div>
@@ -37,7 +37,7 @@
       <nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/features/">Features</a><a href="/guides/">Guides</a><a href="/tools/" aria-current="page">Free Tools</a><a href="/press/">Press</a><a href="/contact/">Contact</a><a class="lang-link" href="/ar/tools/">العربية</a></nav>
       <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
-    <nav class="mobile-nav" id="mobileNav" aria-label="Primary (mobile)"><a href="/">Home</a><a href="/features/">Features</a><a href="/guides/">Guides</a><a href="/tools/" aria-current="page">Free Tools</a><a href="/press/">Press</a><a href="/contact/">Contact</a><a href="/ar/tools/">العربية</a><a href="https://apps.apple.com/app/id6814124358">Download on the App Store</a></nav>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Primary (mobile)"><a href="/">Home</a><a href="/features/">Features</a><a href="/guides/">Guides</a><a href="/tools/" aria-current="page">Free Tools</a><a href="/press/">Press</a><a href="/contact/">Contact</a><a href="/ar/tools/">العربية</a><a href="https://apps.apple.com/app/id6814124358?ct=web_tools&mt=8&ppid=b27506ad-ff91-4871-90e8-16bb42a2c604">Download on the App Store</a></nav>
   </header>
   <main id="content" class=""><section class="page-hero">
   <div class="wrap section-head reveal">
@@ -107,11 +107,62 @@
         </div>
         <p class="fine" style="margin-top:6px">Illustrative estimate only — actual savings depend on your library. Scan your real iPhone library free in CleanSight.</p>
       </div>
-      <a class="btn btn-primary btn-block" href="https://apps.apple.com/app/id6814124358">Download CleanSight on the App Store</a>
+      <a class="btn btn-primary btn-block" href="https://apps.apple.com/app/id6814124358?ct=web_tools&mt=8&ppid=b27506ad-ff91-4871-90e8-16bb42a2c604">Download CleanSight on the App Store</a>
       <p class="store-note" style="text-align:center">Scanning is free. Results and clean-up need Pro.</p>
+    </div>
+
+    <div class="tool-card glass reveal" style="grid-column:1 / -1">
+      <div class="chip-row">
+        <span class="chip"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></svg> Real Public Store Prices</span>
+        <span class="chip">iCloud+ vs On-Device Cleanup</span>
+      </div>
+      <h2>iCloud+ vs CleanSight Cost Calculator</h2>
+      <p class="muted">Compare paying monthly for a larger iCloud+ storage tier against reclaiming space locally on your iPhone with CleanSight Pro (one-time Lifetime or Annual).</p>
+      <form id="icloudCalcForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+        <div class="field">
+          <label for="icCurrency"><span>Storefront / Currency</span></label>
+          <select id="icCurrency">
+            <option value="USD">United States (USD)</option>
+            <option value="SAR">Saudi Arabia (SAR)</option>
+            <option value="AED">United Arab Emirates (AED)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="icTier"><span>iCloud+ tier avoided</span></label>
+          <select id="icTier">
+            <option value="200gb">iCloud+ 200 GB</option>
+            <option value="2tb">iCloud+ 2 TB</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="icYears"><span>Time horizon</span><strong id="icYearsVal">3 years</strong></label>
+          <input id="icYears" type="range" min="1" max="5" step="1" value="3">
+        </div>
+      </form>
+      <div class="tool-result" aria-live="polite">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+          <div>
+            <span class="chapter">iCloud+ recurring total</span>
+            <div id="icCloudTotal" class="metric-big">$107.64</div>
+            <span id="icCloudSub" class="fine">$2.99/mo × 36 months</span>
+          </div>
+          <div>
+            <span class="chapter">CleanSight Lifetime (once)</span>
+            <div id="icCleanTotal" class="metric-big">$49.99</div>
+            <span id="icCleanSub" class="fine">Pay once · Family Sharing up to 6 devices</span>
+          </div>
+          <div>
+            <span class="chapter">Estimated savings</span>
+            <div id="icSavings" class="metric-big" style="color:var(--ok,#00c864)">$57.65</div>
+            <span class="fine">Plus Safari Blocker, SMS Scam Filter &amp; Face ID Vault included.</span>
+          </div>
+        </div>
+      </div>
+      <a class="btn btn-primary" href="https://apps.apple.com/app/id6814124358?ct=web_tools&mt=8&ppid=b27506ad-ff91-4871-90e8-16bb42a2c604">Free Up Your iPhone Before Upgrading iCloud+</a>
     </div>
   </div>
 </section>
+<div class="sticky-cta" id="stickyCta"><a class="btn btn-primary" href="https://apps.apple.com/app/id6814124358?ct=web_tools&mt=8&ppid=b27506ad-ff91-4871-90e8-16bb42a2c604" tabindex="-1">Download on the App Store</a></div>
 </main>
   <footer>
     <div class="wrap">
@@ -123,6 +174,6 @@
       <nav aria-label="Footer"><a href="/features/">Features</a><a href="/how-it-works/">How it works</a><a href="/guides/">Guides</a><a href="/tools/">Free Tools</a><a href="/press/">Press</a><a href="/contact/">Contact</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/eula/">EULA</a><a href="/data-deletion/">Data &amp; deletion</a><a href="/cookies/">Cookies</a><a href="/ar/">العربية</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=2d7f7848ff" defer></script>
+  <script src="/assets/site.js?v=800b95c1ae" defer></script>
 </body>
 </html>

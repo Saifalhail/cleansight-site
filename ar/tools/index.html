@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="افحص تسريب كلمات المرور محليًا بخصوصية تامة أو قدّر المساحة القابلة للتوفير من الصور المكررة والفيديوهات الكبيرة في iPhone.">
   <meta name="theme-color" content="#D3DCEC">
-  <meta name="apple-itunes-app" content="app-id=6814124358">
+  <meta name="apple-itunes-app" content="app-id=6814124358, app-argument=https://cleansight.ai/ar/tools/">
   <link rel="canonical" href="https://cleansight.ai/ar/tools/">
   <link rel="alternate" hreflang="en" href="https://cleansight.ai/tools/">
   <link rel="alternate" hreflang="ar" href="https://cleansight.ai/ar/tools/">
@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/site.css?v=2d7f7848ff">
+  <link rel="stylesheet" href="/assets/site.css?v=800b95c1ae">
 </head>
 <body>
   <div class="aurora" aria-hidden="true"></div>
@@ -37,7 +37,7 @@
       <nav class="nav" aria-label="Primary"><a href="/ar/">الرئيسية</a><a href="/ar/guides/">الأدلة</a><a href="/ar/tools/" aria-current="page">أدوات مجانية</a><a href="/press/">للإعلام</a><a href="/contact/">تواصل</a><a class="lang-link" href="/tools/">English</a></nav>
       <button class="menu-btn" id="menuBtn" aria-label="افتح القائمة" aria-expanded="false" aria-controls="mobileNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
-    <nav class="mobile-nav" id="mobileNav" aria-label="Primary (mobile)"><a href="/ar/">الرئيسية</a><a href="/ar/guides/">الأدلة</a><a href="/ar/tools/" aria-current="page">أدوات مجانية</a><a href="/press/">للإعلام</a><a href="/contact/">تواصل</a><a href="/tools/">English</a><a href="https://apps.apple.com/app/id6814124358">حمّل من App Store</a></nav>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Primary (mobile)"><a href="/ar/">الرئيسية</a><a href="/ar/guides/">الأدلة</a><a href="/ar/tools/" aria-current="page">أدوات مجانية</a><a href="/press/">للإعلام</a><a href="/contact/">تواصل</a><a href="/tools/">English</a><a href="https://apps.apple.com/app/id6814124358?ct=web_ar_tools&mt=8&ppid=b27506ad-ff91-4871-90e8-16bb42a2c604">حمّل من App Store</a></nav>
   </header>
   <main id="content" class=""><section class="page-hero">
   <div class="wrap section-head reveal">
@@ -107,11 +107,62 @@
         </div>
         <p class="fine" style="margin-top:6px">هذا تقدير تقريبي فقط — افحص مكتبتك الحقيقية مجانًا داخل تطبيق <span dir="ltr">CleanSight</span>.</p>
       </div>
-      <a class="btn btn-primary btn-block" href="https://apps.apple.com/app/id6814124358">حمّل <span dir="ltr">CleanSight</span> من <span dir="ltr">App Store</span></a>
+      <a class="btn btn-primary btn-block" href="https://apps.apple.com/app/id6814124358?ct=web_ar_tools&mt=8&ppid=b27506ad-ff91-4871-90e8-16bb42a2c604">حمّل <span dir="ltr">CleanSight</span> من <span dir="ltr">App Store</span></a>
       <p class="store-note" style="text-align:center">الفحص مجاني. النتائج والتنظيف تتطلب <span dir="ltr">Pro</span>.</p>
+    </div>
+
+    <div class="tool-card glass reveal" style="grid-column:1 / -1">
+      <div class="chip-row">
+        <span class="chip"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></svg> مقارنة بأسعار المتجر الحقيقية</span>
+        <span class="chip">توفير بدل الترقية الشهرية</span>
+      </div>
+      <h2>حاسبة تكلفة <span dir="ltr">iCloud+</span> مقابل <span dir="ltr">CleanSight</span></h2>
+      <p class="muted">قارن بين دفع اشتراك <span dir="ltr">iCloud+</span> الشهري لسنوات مقابل تفريغ جيجابايت من صور وفيديوهات الآيفون محليًا مع <span dir="ltr">CleanSight</span> مدى الحياة بدفعة واحدة.</p>
+      <form id="icloudCalcForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+        <div class="field">
+          <label for="icCurrency"><span>المتجر / العملة</span></label>
+          <select id="icCurrency">
+            <option value="SAR" selected>السعودية (ريال سعودي)</option>
+            <option value="AED">الإمارات (درهم إماراتي)</option>
+            <option value="USD">دولي (دولار أمريكي)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="icTier"><span>باقة <span dir="ltr">iCloud+</span></span></label>
+          <select id="icTier">
+            <option value="200gb">iCloud+ 200 جيجا</option>
+            <option value="2tb">iCloud+ 2 تيرا</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="icYears"><span>المدة الزمنية</span><strong id="icYearsVal">3 سنوات</strong></label>
+          <input id="icYears" type="range" min="1" max="5" step="1" value="3">
+        </div>
+      </form>
+      <div class="tool-result" aria-live="polite">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+          <div>
+            <span class="chapter">إجمالي اشتراك <span dir="ltr">iCloud+</span></span>
+            <div id="icCloudTotal" class="metric-big" dir="ltr">539.64 SAR</div>
+            <span id="icCloudSub" class="fine">14.99 ر.س شهريًا × 36 شهرًا</span>
+          </div>
+          <div>
+            <span class="chapter"><span dir="ltr">CleanSight</span> مدى الحياة</span>
+            <div id="icCleanTotal" class="metric-big" dir="ltr">149.99 SAR</div>
+            <span id="icCleanSub" class="fine">دفعة واحدة بدون اشتراك متكرر</span>
+          </div>
+          <div>
+            <span class="chapter">الفرق المتوقع</span>
+            <div id="icSavings" class="metric-big" dir="ltr" style="color:var(--ok,#00c864)">389.65 SAR</div>
+            <span class="fine">مع حاجب سفاري وفلتر رسائل الاحتيال وخزنة <span dir="ltr">Face ID</span>.</span>
+          </div>
+        </div>
+      </div>
+      <a class="btn btn-primary" href="https://apps.apple.com/app/id6814124358?ct=web_ar_tools&mt=8&ppid=b27506ad-ff91-4871-90e8-16bb42a2c604">فرّغ مساحة آيفونك قبل ترقية <span dir="ltr">iCloud+</span></a>
     </div>
   </div>
 </section>
+<div class="sticky-cta" id="stickyCta"><a class="btn btn-primary" href="https://apps.apple.com/app/id6814124358?ct=web_ar_tools&mt=8&ppid=b27506ad-ff91-4871-90e8-16bb42a2c604" tabindex="-1">حمّل من <span dir="ltr">App Store</span></a></div>
 </main>
   <footer>
     <div class="wrap">
@@ -123,6 +174,6 @@
       <nav aria-label="Footer"><a href="/ar/">الرئيسية</a><a href="/ar/guides/">الأدلة</a><a href="/ar/tools/">أدوات مجانية</a><a href="/press/">للإعلام</a><a href="/contact/">تواصل</a><a href="/support/">الدعم</a><a href="/privacy/">الخصوصية</a><a href="/terms/">الشروط</a><a href="/">English</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=2d7f7848ff" defer></script>
+  <script src="/assets/site.js?v=800b95c1ae" defer></script>
 </body>
 </html>

@@ -67,31 +67,45 @@
     });
   }
 
-  // Sticky download bar on phones: hidden while either real button is on screen.
+  // Sticky download bar on phones: hidden while hero/close button is on screen,
+  // or shown after 180px scroll on SEO guides & free-tool pages.
   var bar = document.getElementById('stickyCta');
   var heroCta = document.getElementById('heroCta');
   var closeCta = document.getElementById('closeCta');
-  if (bar && heroCta && hasIO) {
+  if (bar) {
     var link = bar.querySelector('a');
-    var onScreen = { hero: true, close: false };
-    var update = function () {
-      var show = !onScreen.hero && !onScreen.close;
+    var setBar = function (show) {
       bar.classList.toggle('show', show);
-      if (show) link.removeAttribute('tabindex'); else link.setAttribute('tabindex', '-1');
+      if (link) {
+        if (show) link.removeAttribute('tabindex'); else link.setAttribute('tabindex', '-1');
+      }
     };
-    var watch = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.target === heroCta) onScreen.hero = e.isIntersecting;
-        else onScreen.close = e.isIntersecting;
+    if (heroCta && hasIO) {
+      var onScreen = { hero: true, close: false };
+      var update = function () { setBar(!onScreen.hero && !onScreen.close); };
+      var watch = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.target === heroCta) onScreen.hero = e.isIntersecting;
+          else onScreen.close = e.isIntersecting;
+        });
+        update();
       });
-      update();
-    });
-    // On phones the hero has no button (title and motion only), so the bar
-    // waits until the motion has scrolled away.
-    var heroVisual = document.querySelector('.hero-visual');
-    if (heroCta.offsetParent === null && heroVisual) heroCta = heroVisual;
-    watch.observe(heroCta);
-    if (closeCta) watch.observe(closeCta);
+      var heroVisual = document.querySelector('.hero-visual');
+      if (heroCta.offsetParent === null && heroVisual) heroCta = heroVisual;
+      watch.observe(heroCta);
+      if (closeCta) watch.observe(closeCta);
+    } else {
+      var closeVisible = false;
+      var onScroll = function () { setBar(window.scrollY > 180 && !closeVisible); };
+      if (closeCta && hasIO) {
+        new IntersectionObserver(function (entries) {
+          closeVisible = entries.some(function (e) { return e.isIntersecting; });
+          onScroll();
+        }).observe(closeCta);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
   }
 
   // Zero-server Private Password Breach Checker (k-anonymity 5-char SHA-1 prefix only).
@@ -206,5 +220,54 @@
       if (el) el.addEventListener('input', recalc);
     });
     recalc();
+  }
+
+  // Interactive iCloud+ vs CleanSight Cost Calculator (public Apple iCloud+ prices vs CleanSight Lifetime).
+  var icForm = document.getElementById('icloudCalcForm');
+  if (icForm) {
+    var curEl = document.getElementById('icCurrency');
+    var tierEl = document.getElementById('icTier');
+    var yrsEl = document.getElementById('icYears');
+    var yrsVal = document.getElementById('icYearsVal');
+    var cloudTotalEl = document.getElementById('icCloudTotal');
+    var cloudSubEl = document.getElementById('icCloudSub');
+    var cleanTotalEl = document.getElementById('icCleanTotal');
+    var savingsEl = document.getElementById('icSavings');
+    var isArCalc = document.documentElement.lang === 'ar';
+    var prices = {
+      USD: { sym: '$', after: false, '200gb': 2.99, '2tb': 9.99, lifetime: 49.99 },
+      SAR: { sym: ' SAR', after: true, '200gb': 14.99, '2tb': 44.99, lifetime: 149.99 },
+      AED: { sym: ' AED', after: true, '200gb': 14.99, '2tb': 44.99, lifetime: 149.99 }
+    };
+    var fmtMoney = function (n, cfg) {
+      var s = n.toFixed(2);
+      return cfg.after ? s + cfg.sym : cfg.sym + s;
+    };
+    var recalcIc = function () {
+      var cfg = prices[curEl.value] || prices.USD;
+      var monthly = cfg[tierEl.value] || cfg['200gb'];
+      var yrs = Number(yrsEl.value) || 3;
+      var months = yrs * 12;
+      var cloudTotal = monthly * months;
+      var diff = cloudTotal - cfg.lifetime;
+      yrsVal.textContent = isArCalc
+        ? (yrs === 1 ? 'سنة واحدة' : yrs + ' سنوات')
+        : (yrs === 1 ? '1 year' : yrs + ' years');
+      cloudTotalEl.textContent = fmtMoney(cloudTotal, cfg);
+      cloudSubEl.textContent = isArCalc
+        ? fmtMoney(monthly, cfg) + ' شهريًا × ' + months + ' شهرًا'
+        : fmtMoney(monthly, cfg) + '/mo × ' + months + ' months';
+      cleanTotalEl.textContent = fmtMoney(cfg.lifetime, cfg);
+      savingsEl.textContent = diff > 0
+        ? fmtMoney(diff, cfg)
+        : (isArCalc ? 'وفّر مساحتك المحلية' : 'Pays back in Year 2');
+    };
+    [curEl, tierEl, yrsEl].forEach(function (el) {
+      if (el) {
+        el.addEventListener('input', recalcIc);
+        el.addEventListener('change', recalcIc);
+      }
+    });
+    recalcIc();
   }
 })();
