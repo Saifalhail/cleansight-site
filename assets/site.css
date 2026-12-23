@@ -259,6 +259,16 @@ footer .brand{color:var(--ink)}
 .bar-head{display:flex;justify-content:space-between;gap:8px}
 .bar-track{height:8px;border-radius:999px;background:rgba(20,26,51,.08);overflow:hidden}
 .bar-fill{height:100%;border-radius:999px;background:var(--grad);transition:width .24s ease-out}
+.calc-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sample-block{display:flex;flex-direction:column;gap:8px}
+.sample-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sample-chip{appearance:none;border:1px solid var(--line2,rgba(20,26,51,.14));background:var(--surface,rgba(255,255,255,.72));color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;padding:10px 14px;min-height:44px;border-radius:999px;cursor:pointer;transition:transform .12s ease,border-color .15s ease,background .15s ease}
+.sample-chip:hover{border-color:var(--blue,#2E6CFF);transform:translateY(-1px)}
+.sample-chip:focus-visible{outline:2px solid var(--blue,#2E6CFF);outline-offset:2px}
+.scam-textarea{width:100%;font:inherit;font-size:15.5px;line-height:1.55;padding:14px 16px;border-radius:16px;border:1px solid var(--line2,rgba(20,26,51,.16));background:var(--surface,rgba(255,255,255,.84));color:var(--ink);resize:vertical;min-height:112px}
+.scam-textarea:focus{outline:2px solid var(--blue,#2E6CFF);outline-offset:2px;border-color:transparent}
+.scam-signals{margin:10px 0 0;padding-inline-start:20px;display:grid;gap:6px;font-size:14.5px;color:var(--ink2)}
+.tool-result.is-promo{border-color:rgba(245,158,11,.38);background:rgba(245,158,11,.08)}
 
 /* SEO guides & press */
 .guide-card{padding:22px;display:flex;flex-direction:column;gap:10px;text-decoration:none;transition:transform .16s ease,border-color .16s ease}
