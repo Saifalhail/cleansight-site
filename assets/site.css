@@ -104,6 +104,7 @@ section{padding:64px 0}
   .hero-copy{gap:18px}
   .hero .wrap{grid-template-columns:1.05fr .95fr;align-items:center;gap:32px}
   .hero .actions{flex-direction:row;align-items:center;align-self:flex-start;gap:16px}
+  .hero .actions .btn{white-space:nowrap;flex:none}
   .hero-visual{margin:0 0 0 auto;width:min(100%,520px)}
 }
 
@@ -168,12 +169,32 @@ section{padding:64px 0}
 
 /* pricing */
 .plans{display:grid;gap:12px}
-.plan{padding:22px;display:flex;flex-direction:column;gap:6px}
+.plan{padding:22px;display:flex;flex-direction:column;gap:6px;position:relative}
+.plan.featured{border-color:rgba(36,87,230,.38);box-shadow:0 16px 40px rgba(36,87,230,.12)}
 .plan .name{font-weight:700;font-size:14px;color:var(--ink2)}
 .plan .price{font-family:var(--display);font-weight:600;font-size:34px;line-height:1.1}
 .plan .price small{font-size:14px;color:var(--ink3);font-weight:500;font-family:var(--font)}
+.plan .per-phone{display:inline-flex;align-self:flex-start;margin:4px 0 2px;padding:4px 10px;border-radius:999px;background:#E7EEFD;color:var(--blue-dk);font-size:12.5px;font-weight:700}
 .plan p{font-size:14px;color:var(--ink2)}
 @media(min-width:760px){.plans{grid-template-columns:repeat(3,1fr)}}
+
+/* direct-response emotional proof cards & airplane-mode proof strip */
+.pain-grid{display:grid;gap:14px}
+@media(min-width:680px){.pain-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1020px){.pain-grid{grid-template-columns:repeat(4,1fr)}}
+.pain-card{padding:20px;display:flex;flex-direction:column;gap:10px}
+.pain-card .kicker{font-family:var(--display);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue-dk)}
+[dir="rtl"] .pain-card .kicker{letter-spacing:0;text-transform:none}
+.pain-card h3{font-size:18px;line-height:1.25}
+.pain-card p{font-size:14.5px;color:var(--ink2);line-height:1.55}
+.pain-card .card-link{margin-top:auto;padding-top:4px;font-size:14px;font-weight:700;color:var(--blue-dk);text-decoration:none}
+.pain-card .card-link:hover{text-decoration:underline}
+
+.proof-banner{padding:24px;display:grid;gap:18px;align-items:center}
+@media(min-width:860px){.proof-banner{grid-template-columns:1.15fr .85fr;padding:28px 32px}}
+.proof-steps{display:grid;gap:10px}
+.proof-step{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);font-size:14.5px;font-weight:600;color:var(--ink)}
+.proof-num{width:28px;height:28px;border-radius:999px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
 
 /* faq */
 details{border-top:1px solid var(--line);padding:14px 0}
