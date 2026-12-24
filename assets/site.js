@@ -1,5 +1,190 @@
 // CleanSight site — no dependencies.
 (function () {
+  // Consent-aware GA4 web measurement (G-WRFCQWFMNV):
+  // - Outside EEA/UK/Switzerland: silent analytics-only measurement, zero banner friction.
+  // - Inside EEA/UK/Switzerland: defaults denied (zero gtag script loaded) until explicit Accept via
+  //   a whisper-quiet floating pill with equal Accept / Reject buttons. Never sends PII or user input.
+  var gaId = document.documentElement.getAttribute('data-ga-id') || '';
+  var CONSENT_KEY = 'cs_analytics_consent_v1';
+  var UTM_KEY = 'cs_utm_v1';
+  var EEA_TZ = {
+    'Europe/London':1,'Europe/Belfast':1,'Europe/Jersey':1,'Europe/Guernsey':1,'Europe/Isle_of_Man':1,
+    'Europe/Dublin':1,'Europe/Paris':1,'Europe/Berlin':1,'Europe/Busingen':1,'Europe/Madrid':1,
+    'Europe/Rome':1,'Europe/Amsterdam':1,'Europe/Brussels':1,'Europe/Vienna':1,'Europe/Zurich':1,
+    'Europe/Stockholm':1,'Europe/Oslo':1,'Europe/Copenhagen':1,'Europe/Helsinki':1,'Europe/Warsaw':1,
+    'Europe/Prague':1,'Europe/Budapest':1,'Europe/Athens':1,'Europe/Lisbon':1,'Europe/Bucharest':1,
+    'Europe/Sofia':1,'Europe/Zagreb':1,'Europe/Bratislava':1,'Europe/Ljubljana':1,'Europe/Tallinn':1,
+    'Europe/Riga':1,'Europe/Vilnius':1,'Europe/Luxembourg':1,'Europe/Malta':1,'Europe/Nicosia':1,
+    'Europe/Vaduz':1,'Atlantic/Reykjavik':1,'Atlantic/Canary':1,'Atlantic/Madeira':1,'Atlantic/Azores':1,
+    'Europe/Mariehamn':1,'Arctic/Longyearbyen':1
+  };
+  var safeStore = function (store, op, k, v) {
+    try {
+      if (op === 'get') return store.getItem(k);
+      if (op === 'set') store.setItem(k, v);
+      if (op === 'del') store.removeItem(k);
+    } catch (_) {}
+    return null;
+  };
+  var getRegionMode = function () {
+    try {
+      var q = new URLSearchParams(window.location.search).get('cs_region');
+      if (q === 'eea') return true;
+      if (q === 'row') return false;
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      return !!EEA_TZ[tz];
+    } catch (_) { return false; }
+  };
+  var captureAttribution = function () {
+    var attr = {};
+    try {
+      var prev = safeStore(window.sessionStorage, 'get', UTM_KEY);
+      if (prev) attr = JSON.parse(prev) || {};
+      var sp = new URLSearchParams(window.location.search);
+      ['utm_source','utm_medium','utm_campaign','utm_content','gclid','fbclid'].forEach(function (k) {
+        var val = sp.get(k);
+        if (val) attr[k] = val.slice(0, 64);
+      });
+      if (Object.keys(attr).length) safeStore(window.sessionStorage, 'set', UTM_KEY, JSON.stringify(attr));
+    } catch (_) {}
+    return attr;
+  };
+  var pageAttr = captureAttribution();
+  var needsConsent = getRegionMode();
+  var savedConsent = safeStore(window.localStorage, 'get', CONSENT_KEY);
+  var analyticsActive = false;
+  var gtagLoaded = false;
+
+  window.dataLayer = window.dataLayer || [];
+  if (typeof window.gtag !== 'function') {
+    window.gtag = function () { window.dataLayer.push(arguments); };
+  }
+  var loadGtagScript = function () {
+    if (gtagLoaded || !gaId) return;
+    gtagLoaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaId);
+    document.head.appendChild(s);
+  };
+  var enableAnalytics = function (isUpdate) {
+    if (!gaId) return;
+    if (isUpdate) {
+      window.gtag('consent', 'update', {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
+      });
+    } else {
+      window.gtag('consent', 'default', {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
+      });
+    }
+    if (!analyticsActive) {
+      analyticsActive = true;
+      window.gtag('js', new Date());
+      window.gtag('config', gaId, {
+        anonymize_ip: true,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false
+      });
+      loadGtagScript();
+    }
+  };
+  var trackEvent = function (name, params) {
+    if (!analyticsActive || !gaId) return;
+    var payload = {
+      page_lang: document.documentElement.lang === 'ar' ? 'ar' : 'en',
+      page_path: (window.location.pathname || '/').slice(0, 80)
+    };
+    if (pageAttr.utm_source) payload.utm_source = pageAttr.utm_source;
+    if (pageAttr.utm_campaign) payload.utm_campaign = pageAttr.utm_campaign;
+    if (params) {
+      Object.keys(params).forEach(function (k) {
+        if (params[k] !== undefined && params[k] !== null && params[k] !== '') payload[k] = params[k];
+      });
+    }
+    try { window.gtag('event', name, payload); } catch (_) {}
+  };
+  var showConsentBar = function () {
+    if (document.getElementById('csConsentBar')) return;
+    var isArUi = document.documentElement.lang === 'ar';
+    var bar = document.createElement('aside');
+    bar.id = 'csConsentBar';
+    bar.className = 'cs-consent';
+    bar.setAttribute('aria-label', isArUi ? 'تفضيلات ملفات الارتباط' : 'Cookie preferences');
+    bar.innerHTML = isArUi
+      ? '<p>نستخدم إحصائيات مجهولة لتحسين الموقع. <a href="/cookies/">التفاصيل</a></p><div class="cs-consent-actions"><button type="button" class="cs-cbtn" id="csConsentReject">رفض</button><button type="button" class="cs-cbtn" id="csConsentAccept">قبول</button></div>'
+      : '<p>Anonymous analytics only to improve this site. <a href="/cookies/">Details</a></p><div class="cs-consent-actions"><button type="button" class="cs-cbtn" id="csConsentReject">Reject</button><button type="button" class="cs-cbtn" id="csConsentAccept">Accept</button></div>';
+    document.body.appendChild(bar);
+    var close = function () { if (bar.parentNode) bar.parentNode.removeChild(bar); };
+    bar.querySelector('#csConsentAccept').addEventListener('click', function () {
+      safeStore(window.localStorage, 'set', CONSENT_KEY, 'granted');
+      close();
+      enableAnalytics(true);
+    });
+    bar.querySelector('#csConsentReject').addEventListener('click', function () {
+      safeStore(window.localStorage, 'set', CONSENT_KEY, 'denied');
+      close();
+    });
+  };
+
+  if (gaId) {
+    if (!needsConsent || savedConsent === 'granted') {
+      enableAnalytics(false);
+    } else {
+      window.gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
+      });
+      if (savedConsent !== 'denied') {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showConsentBar);
+        else showConsentBar();
+      }
+    }
+  }
+  window.__csAnalytics = {
+    resetConsent: function () {
+      safeStore(window.localStorage, 'del', CONSENT_KEY);
+      showConsentBar();
+    },
+    state: function () {
+      return { gaId: gaId, needsConsent: needsConsent, savedConsent: safeStore(window.localStorage, 'get', CONSENT_KEY), analyticsActive: analyticsActive };
+    }
+  };
+
+  // Click tracking for App Store CTAs, offer code links, and stable data-track controls (zero PII).
+  document.addEventListener('click', function (ev) {
+    var target = ev.target && ev.target.closest ? ev.target.closest('a, button') : null;
+    if (!target) return;
+    if (target.id === 'csConsentAccept' || target.id === 'csConsentReject') return;
+    if (target.id === 'csResetConsentBtn') {
+      ev.preventDefault();
+      window.__csAnalytics.resetConsent();
+      return;
+    }
+    var href = target.tagName === 'A' ? (target.getAttribute('href') || '') : '';
+    var trackId = target.getAttribute('data-track') || target.id || '';
+    if (href.indexOf('apps.apple.com') !== -1) {
+      var isOffer = href.indexOf('/redeem') !== -1;
+      trackEvent('web_cta_click', {
+        track_id: trackId || (isOffer ? 'offer_code_link' : 'app_store_link'),
+        cta_target: isOffer ? 'offer_code' : 'app_store'
+      });
+    } else if (trackId && !target.classList.contains('sample-chip') && trackId !== 'scam_check_submit' && trackId !== 'icloud_receipt_png' && trackId !== 'icloud_share_x') {
+      trackEvent('web_cta_click', {
+        track_id: trackId,
+        cta_target: href.indexOf('/tools') !== -1 || href.indexOf('/scam-check') !== -1 ? 'tool' : 'internal'
+      });
+    }
+  });
+
   // Mobile menu
   var header = document.getElementById('header');
   var btn = document.getElementById('menuBtn');
@@ -76,6 +261,8 @@
     var link = bar.querySelector('a');
     var setBar = function (show) {
       bar.classList.toggle('show', show);
+      var cBar = document.getElementById('csConsentBar');
+      if (cBar) cBar.classList.toggle('lifted', show);
       if (link) {
         if (show) link.removeAttribute('tabindex'); else link.setAttribute('tabindex', '-1');
       }
@@ -123,6 +310,7 @@
       ev.preventDefault();
       var raw = pwInput ? pwInput.value : '';
       if (!raw) return;
+      trackEvent('web_tool_used', { tool_name: 'password_breach', action: 'run' });
       pwBtn.disabled = true;
       pwOut.className = 'tool-result';
       pwOut.textContent = isAr ? 'جارٍ فحص البادئة المشفّرة محليًا...' : 'Checking 5-character SHA-1 prefix locally...';
@@ -216,8 +404,15 @@
       vidBar.style.width = Math.min(100, Math.round((vidGb / total) * 100)) + '%';
       shotBar.style.width = Math.min(100, Math.round((shotGb / total) * 100)) + '%';
     };
+    var estTracked = false;
     [photosEl, videosEl, shotsEl].forEach(function (el) {
-      if (el) el.addEventListener('input', recalc);
+      if (el) el.addEventListener('input', function () {
+        recalc();
+        if (!estTracked) {
+          estTracked = true;
+          trackEvent('web_tool_used', { tool_name: 'storage_estimator', action: 'adjust' });
+        }
+      });
     });
     recalc();
   }
@@ -269,10 +464,18 @@
         ? fmtMoney(diff, cfg)
         : (isArCalc ? 'وفّر مساحتك المحلية' : 'Pays back in Year 2');
     };
+    var icTracked = false;
     [curEl, tierEl, yrsEl].forEach(function (el) {
       if (el) {
-        el.addEventListener('input', recalcIc);
-        el.addEventListener('change', recalcIc);
+        var onIc = function () {
+          recalcIc();
+          if (!icTracked) {
+            icTracked = true;
+            trackEvent('web_tool_used', { tool_name: 'icloud_calc', action: 'adjust' });
+          }
+        };
+        el.addEventListener('input', onIc);
+        el.addEventListener('change', onIc);
       }
     });
     recalcIc();
@@ -373,6 +576,7 @@
 
     if (icSharePngBtn) {
       icSharePngBtn.addEventListener('click', function () {
+        trackEvent('web_tool_used', { tool_name: 'icloud_calc', action: 'receipt_png' });
         var canvas = renderReceiptCanvas(currentIc);
         var filename = 'cleansight-icloud-receipt-' + currentIc.yrs + 'yr.png';
         if (canvas.toBlob) {
@@ -406,6 +610,7 @@
 
     if (icShareXBtn) {
       icShareXBtn.addEventListener('click', function () {
+        trackEvent('web_tool_used', { tool_name: 'icloud_calc', action: 'share_x' });
         var st = currentIc;
         var sav = st.diff > 0 ? fmtMoney(st.diff, st.cfg) : fmtMoney(st.cloudTotal, st.cfg);
         var text = isArCalc
@@ -505,11 +710,13 @@
           ? '<strong>لا توجد علامات احتيال مطابقة لقواعد الفلتر</strong><span class="fine">مع ذلك، تحقق دائمًا من المرسل قبل فتح أي رابط أو مشاركة رمز تحقق. فحص محلي بالكامل.</span>'
           : '<strong>No known phishing patterns matched</strong><span class="fine">Still verify the sender directly before opening unfamiliar links or sharing verification codes. Checked 100% locally.</span>') + listHtml;
       }
+      return verdict;
     };
 
     scamForm.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      inspectSms(scamInput.value);
+      var verdict = inspectSms(scamInput.value);
+      if (verdict) trackEvent('web_tool_used', { tool_name: 'scam_check', action: 'run', result_class: verdict });
     });
     if (scamClearBtn) {
       scamClearBtn.addEventListener('click', function () {
@@ -524,7 +731,8 @@
     document.querySelectorAll('.sample-chip[data-sample]').forEach(function (chip) {
       chip.addEventListener('click', function () {
         scamInput.value = chip.getAttribute('data-sample') || '';
-        inspectSms(scamInput.value);
+        var verdict = inspectSms(scamInput.value);
+        if (verdict) trackEvent('web_tool_used', { tool_name: 'scam_check', action: 'sample', result_class: verdict });
       });
     });
   }
