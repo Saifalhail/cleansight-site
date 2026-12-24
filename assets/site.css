@@ -16,8 +16,8 @@
   --display:"Poppins",-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;
   color-scheme:light;
 }
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
 img,video{max-width:100%;display:block}a{color:inherit}
 h1,h2,h3,.display{font-family:var(--display);letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
 h1{font-size:clamp(34px,8.4vw,68px);font-weight:600}
@@ -27,7 +27,7 @@ p{margin:0}
 .muted{color:var(--ink2)}.faint{color:var(--ink3)}
 .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .wrap{width:min(100% - 40px,1120px);margin-inline:auto}
-.skip{position:absolute;left:-9999px;top:8px;background:var(--ink);color:#fff;padding:10px;z-index:50;border-radius:8px}.skip:focus{left:8px}
+.skip{position:fixed;inset-inline-start:8px;top:-120px;background:var(--ink);color:#fff;padding:10px 14px;z-index:50;border-radius:8px;text-decoration:none}.skip:focus{top:8px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
 
 /* the old fixed aurora layer is kept in the markup; here it is a still, cheap wash */
@@ -78,10 +78,13 @@ section{padding:64px 0}
 /* hero */
 .hero{padding:20px 0 0;background:var(--stage)}
 .after-stage{background:linear-gradient(180deg,var(--stage),var(--bg) 240px)}
-.hero .wrap{display:grid;gap:8px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .hero-copy{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
 .hero .pill{display:none}
 .hero .actions{display:flex;flex-direction:column;gap:10px;align-self:stretch}
+.launch-strip{margin-top:6px;padding:12px 16px;border-radius:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;width:100%;max-width:100%;font-size:14px;line-height:1.45;color:var(--ink)}
+.launch-strip .launch-links{display:flex;gap:10px;flex-wrap:wrap;font-weight:700}
+.launch-strip a{color:var(--blue-dk)}
 .store-note{font-size:13px;color:var(--ink2)}
 .hero-visual{position:relative;width:min(100%,460px);margin:-6px auto 0}
 /* phones: the first screen is the title and the motion. The download button
@@ -92,6 +95,7 @@ section{padding:64px 0}
   .hero h1{order:1}
   .hero-visual{order:2;width:min(100%,400px)}
   .hero .lead{order:3;margin-top:4px}
+  .hero .launch-strip{order:4;margin-top:8px}
   .hero .actions{display:none}
 }
 @media(min-width:900px){
