@@ -40,12 +40,13 @@ p{margin:0}
 .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 3px rgba(25,198,230,.22)}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 24px;border-radius:var(--r3);font-weight:700;font-size:16px;text-decoration:none;border:1px solid transparent;transition:transform .15s ease,background .15s ease,box-shadow .15s ease;cursor:pointer;font-family:var(--font)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 24px;border-radius:var(--r3);font-weight:700;font-size:16px;text-align:center;text-decoration:none;border:1px solid transparent;transition:transform .15s ease,background .15s ease,box-shadow .15s ease;cursor:pointer;font-family:var(--font)}
 .btn:active{transform:scale(.97)}
 .btn-primary{color:#fff;background:var(--blue);box-shadow:0 10px 24px rgba(36,87,230,.28)}
 .btn-primary:hover{background:var(--blue-dk)}
 .btn-glass{color:var(--ink);background:var(--surface);border-color:var(--line2)}
 .btn-glass:hover{background:var(--surface2)}
+.btn-sm{min-height:44px;padding:10px 18px;font-size:14.5px}
 .btn-block{width:100%}
 
 /* header */
@@ -82,9 +83,9 @@ section{padding:64px 0}
 .hero-copy{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
 .hero .pill{display:none}
 .hero .actions{display:flex;flex-direction:column;gap:10px;align-self:stretch}
-.launch-strip{margin-top:6px;padding:12px 16px;border-radius:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;width:100%;max-width:100%;font-size:14px;line-height:1.45;color:var(--ink)}
-.launch-strip .launch-links{display:flex;gap:10px;flex-wrap:wrap;font-weight:700}
-.launch-strip a{color:var(--blue-dk)}
+.launch-strip{margin-top:6px;padding:12px 16px;border-radius:14px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;width:100%;max-width:100%;font-size:14px;line-height:1.45;color:var(--ink)}
+.launch-strip .launch-links{display:flex;gap:10px 12px;flex-wrap:wrap;align-items:center;font-weight:700}
+.launch-strip a:not(.btn){color:var(--blue-dk)}
 .store-note{font-size:13px;color:var(--ink2)}
 .hero-visual{position:relative;width:min(100%,460px);margin:-6px auto 0}
 /* phones: the first screen is the title and the motion. The download button
@@ -273,7 +274,7 @@ footer .brand{color:var(--ink)}
 .tool-card{padding:26px;display:flex;flex-direction:column;gap:16px}
 .field{display:flex;flex-direction:column;gap:8px}
 .field label{font-weight:700;font-size:14px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:10px}
-.field input[type="password"],.field input[type="text"]{width:100%;min-height:48px;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--surface2);color:var(--ink);font-size:16px;font-family:var(--font)}
+.field input[type="password"],.field input[type="text"],.field select{width:100%;min-height:48px;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--surface2);color:var(--ink);font-size:16px;font-family:var(--font)}
 .field input[type="range"]{width:100%;accent-color:var(--blue);cursor:pointer;min-height:32px}
 .tool-result{padding:16px 18px;border-radius:16px;background:var(--surface2);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .tool-result.is-ok{background:#EAF7F0;border-color:rgba(11,122,67,.25)}

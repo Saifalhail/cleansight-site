@@ -441,6 +441,7 @@
     var icSharePngBtn = document.getElementById('icSharePngBtn');
     var icShareXBtn = document.getElementById('icShareXBtn');
     var icShareStatus = document.getElementById('icShareStatus');
+    var icDynamicCta = document.getElementById('icDynamicCta');
     var currentIc = { cfg: prices.USD, monthly: 2.99, yrs: 5, months: 60, cloudTotal: 179.4, diff: 129.41, tierLabel: 'iCloud+ 200 GB' };
 
     var recalcIc = function () {
@@ -463,6 +464,17 @@
       savingsEl.textContent = diff > 0
         ? fmtMoney(diff, cfg)
         : (isArCalc ? 'وفّر مساحتك المحلية' : 'Pays back in Year 2');
+      if (icDynamicCta) {
+        if (diff > 0) {
+          icDynamicCta.textContent = isArCalc
+            ? ('وفّر ' + fmtMoney(diff, cfg) + ' — فرّغ مساحة آيفونك')
+            : ('Save ' + fmtMoney(diff, cfg) + ' — Free Up Your iPhone');
+        } else {
+          icDynamicCta.textContent = isArCalc
+            ? 'افحص مساحة آيفونك مجانًا'
+            : 'Scan Your iPhone Storage Free';
+        }
+      }
     };
     var icTracked = false;
     [curEl, tierEl, yrsEl].forEach(function (el) {
@@ -693,17 +705,34 @@
       var listHtml = reasons.length
         ? '<ul class="scam-signals">' + reasons.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>'
         : '';
+      var pageStoreAnchor = document.querySelector('a[data-track="scam_check_appstore"]');
+      var verdictStoreHref = (pageStoreAnchor && pageStoreAnchor.getAttribute('href')) || (
+        isArScam
+          ? 'https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_ar_scam_verdict&mt=8&ppid=05637560-c75e-43e3-8aec-3e1e2a436ad9'
+          : 'https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_scam_verdict&mt=8&ppid=b27506ad-ff91-4871-90e8-16bb42a2c604'
+      );
+      var dealsHref = 'https://apps.apple.com/redeem?ctx=offercodes&id=6814124358&code=DEALS2027';
+      var buildVerdictCta = function (primaryLabel) {
+        var secondaryLabel = isArScam ? 'عرض DEALS2027 (69.99 ر.س)' : 'DEALS2027 ($24.99 Yr 1)';
+        return '<div class="calc-actions" style="margin-top:8px">' +
+          '<a class="btn btn-primary btn-sm" href="' + verdictStoreHref + '" data-track="scam_verdict_cta">' + primaryLabel + '</a>' +
+          '<a class="btn btn-glass btn-sm" href="' + dealsHref + '" data-track="scam_verdict_deals2027">' + secondaryLabel + '</a>' +
+          '</div>';
+      };
 
       if (verdict === 'junk') {
         scamResult.className = 'tool-result is-warn';
         scamResult.innerHTML = (isArScam
-          ? '<strong>تحذير: احتيال عالي الخطورة (يُحظر تلقائيًا إلى الرسائل المزعجة في CleanSight)</strong><span class="fine">لا تضغط على الرابط ولا تشارك أي رمز تحقق. افحص هذه الرسالة محليًا — لم يُرفع أي نص للإنترنت.</span>'
-          : '<strong>High-Risk Phishing / Junk (Automatically filtered to Junk by CleanSight)</strong><span class="fine">Do not tap the link or enter an OTP. Checked 100% locally in your browser — zero text uploaded.</span>') + listHtml;
+          ? '<strong>تحذير: احتيال عالي الخطورة (يُحظر تلقائيًا إلى الرسائل المزعجة في CleanSight)</strong><span class="fine">لا تضغط على الرابط ولا تشارك أي رمز تحقق. فحصنا هذه الرسالة محليًا — لم يُرفع أي نص للإنترنت.</span>'
+          : '<strong>High-Risk Phishing / Junk (Automatically filtered to Junk by CleanSight)</strong><span class="fine">Do not tap the link or enter an OTP. Checked 100% locally in your browser — zero text uploaded.</span>') +
+          listHtml +
+          buildVerdictCta(isArScam ? 'احظر الاحتيال تلقائيًا على آيفونك' : 'Block Scams Automatically on iPhone');
       } else if (verdict === 'promotion') {
         scamResult.className = 'tool-result is-promo';
-        scamResult.innerHTML = isArScam
+        scamResult.innerHTML = (isArScam
           ? '<strong>رسالة ترويجية / تسويقية (تُفرز تلقائيًا إلى العروض الترويجية)</strong><span class="fine">تطابق أنماط الحملات التسويقية دون مؤشرات تصيّد خطيرة. فحص محلي بالكامل.</span>'
-          : '<strong>Promotional / Marketing SMS (Sorted into Promotions)</strong><span class="fine">Matches bulk promotional phrasing without high-risk phishing indicators. Checked 100% locally.</span>';
+          : '<strong>Promotional / Marketing SMS (Sorted into Promotions)</strong><span class="fine">Matches bulk promotional phrasing without high-risk phishing indicators. Checked 100% locally.</span>') +
+          buildVerdictCta(isArScam ? 'افرز الرسائل الترويجية تلقائيًا على آيفونك' : 'Sort Promo Texts Offline on iPhone');
       } else {
         scamResult.className = 'tool-result is-ok';
         scamResult.innerHTML = (isArScam

@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/site.css?v=e619f9538e">
+  <link rel="stylesheet" href="/assets/site.css?v=01c66698ab">
 </head>
 <body>
   <div class="aurora" aria-hidden="true"></div>
@@ -43,28 +43,68 @@
   <div class="wrap section-head reveal">
     <span class="pill"><span class="dot"></span> مجاني · دون رفع للخادم · دون تسجيل</span>
     <h1>أدوات خصوصية ومساحة <span class="grad-text">مجانية في متصفحك.</span></h1>
-    <p class="lead">تحقق مما إذا كانت كلمة مرورك ظهرت في تسريبات معروفة دون مغادرتها جهازك، أو قدّر المساحة التي تشغلها الصور المكررة والفيديوهات الكبيرة على <span dir="ltr">iPhone</span>.</p>
+    <p class="lead">احسب كم توفر خلال 5 سنوات بدل ترقية اشتراك <span dir="ltr">iCloud+</span>، أو قدّر المساحة القابلة للتوفير في <span dir="ltr">iPhone</span>، أو افحص تسريب كلمات مرورك محليًا دون مغادرتها جهازك.</p>
   </div>
 </section>
 
 <section style="padding-top:12px">
   <div class="wrap tool-grid">
-    <div class="tool-card glass reveal">
+    <div class="tool-card glass reveal" style="grid-column:1 / -1">
       <div class="chip-row">
-        <span class="chip"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg> فحص <span dir="ltr">k-Anonymity SHA-1</span></span>
-        <span class="chip">كلمة المرور تبقى على جهازك</span>
+        <span class="chip"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></svg> مقارنة بأسعار المتجر الحقيقية</span>
+        <span class="chip">توفير بدل الترقية الشهرية</span>
+        <span class="chip">يشمل حتى 6 أجهزة عائلية</span>
       </div>
-      <h2>فحص تسريب كلمات المرور بخصوصية</h2>
-      <p class="muted">أدخل أي كلمة مرور للتحقق من ظهورها في تسريبات البيانات المعروفة. يحسب المتصفح بصمة <span dir="ltr">SHA-1</span> محليًا ويرسل أول 5 أحرف فقط — ولا تغادر كلمة مرورك الحقيقية جهازك أبدًا.</p>
-      <form id="breachForm" class="field" autocomplete="off">
-        <label for="breachInput">كلمة المرور للفحص</label>
-        <input id="breachInput" type="password" placeholder="اكتب كلمة المرور للفحص المحلي" autocomplete="new-password" required>
-        <button id="breachBtn" type="submit" class="btn btn-primary btn-block">افحص بخصوصية الآن</button>
+      <h2>حاسبة تكلفة <span dir="ltr">iCloud+</span> لـ 5 سنوات مقابل <span dir="ltr">CleanSight</span></h2>
+      <p class="muted">قارن بين دفع اشتراك <span dir="ltr">iCloud+</span> الشهري لسنوات مقابل تفريغ جيجابايت من صور وفيديوهات الآيفون محليًا مع <span dir="ltr">CleanSight</span> مدى الحياة بدفعة واحدة تشمل المشاركة العائلية لحتى 6 أجهزة.</p>
+      <form id="icloudCalcForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+        <div class="field">
+          <label for="icCurrency"><span>المتجر / العملة</span></label>
+          <select id="icCurrency">
+            <option value="SAR" selected>السعودية (ريال سعودي)</option>
+            <option value="AED">الإمارات (درهم إماراتي)</option>
+            <option value="USD">دولي (دولار أمريكي)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="icTier"><span>باقة <span dir="ltr">iCloud+</span></span></label>
+          <select id="icTier">
+            <option value="200gb">iCloud+ 200 جيجا</option>
+            <option value="2tb">iCloud+ 2 تيرا</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="icYears"><span>المدة الزمنية</span><strong id="icYearsVal">5 سنوات</strong></label>
+          <input id="icYears" type="range" min="1" max="5" step="1" value="5">
+        </div>
       </form>
-      <div id="breachResult" class="tool-result" aria-live="polite">
-        <span class="fine">تظهر النتيجة هنا، وتُمسح الخانة تلقائيًا فور مغادرة الصفحة.</span>
+      <div class="tool-result" aria-live="polite">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+          <div>
+            <span class="chapter">إجمالي اشتراك <span dir="ltr">iCloud+</span></span>
+            <div id="icCloudTotal" class="metric-big" dir="ltr">899.40 SAR</div>
+            <span id="icCloudSub" class="fine">14.99 ر.س شهريًا × 60 شهرًا</span>
+          </div>
+          <div>
+            <span class="chapter"><span dir="ltr">CleanSight</span> مدى الحياة</span>
+            <div id="icCleanTotal" class="metric-big" dir="ltr">149.99 SAR</div>
+            <span id="icCleanSub" class="fine">دفعة واحدة · المشاركة العائلية لحتى 6 أجهزة</span>
+          </div>
+          <div>
+            <span class="chapter">الفرق المتوقع</span>
+            <div id="icSavings" class="metric-big" dir="ltr" style="color:var(--ok,#00c864)">749.41 SAR</div>
+            <span class="fine">مع حاجب سفاري وفلتر رسائل الاحتيال وخزنة <span dir="ltr">Face ID</span>.</span>
+          </div>
+        </div>
       </div>
-      <p class="fine">نفس التقنية مدمجة داخل تطبيق <span dir="ltr">CleanSight</span> على <span dir="ltr">iPhone</span> بجانب فحص لقطات الشاشة وحاجب <span dir="ltr">Safari</span> وفلتر رسائل الاحتيال العربية.</p>
+      <div class="calc-actions">
+        <a id="icDynamicCta" class="btn btn-primary" href="https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_ar_tools&mt=8&ppid=3fcfb11b-cc6e-439e-a1bc-1ecffc5d161a" data-track="icloud_calc_appstore">وفّر 749.41 SAR — فرّغ مساحة آيفونك</a>
+        <a class="btn btn-glass" href="https://apps.apple.com/redeem?ctx=offercodes&amp;id=6814124358&amp;code=DEALS2027" data-track="icloud_calc_deals2027">فعّل DEALS2027 (69.99 ر.س السنة الأولى)</a>
+        <button id="icSharePngBtn" type="button" class="btn btn-glass" data-track="icloud_receipt_png">حفظ فاتورة المقارنة PNG</button>
+        <button id="icShareXBtn" type="button" class="btn btn-glass" data-track="icloud_share_x">مشاركة على X</button>
+      </div>
+      <p id="icShareStatus" class="fine" aria-live="polite" style="margin-top:4px"></p>
+      <p class="store-note">الفحص مجاني. نتائج أول فحص سريع وأول 10 صور مجانية؛ التنظيف الكامل وحزمة الأمان تتطلب <span dir="ltr">Pro</span>.</p>
     </div>
 
     <div class="tool-card glass reveal">
@@ -107,63 +147,26 @@
         </div>
         <p class="fine" style="margin-top:6px">هذا تقدير تقريبي فقط — افحص مكتبتك الحقيقية مجانًا داخل تطبيق <span dir="ltr">CleanSight</span>.</p>
       </div>
-      <a class="btn btn-primary btn-block" href="https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_ar_tools&mt=8&ppid=3fcfb11b-cc6e-439e-a1bc-1ecffc5d161a">حمّل <span dir="ltr">CleanSight</span> من <span dir="ltr">App Store</span></a>
+      <a class="btn btn-glass btn-block" href="https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_ar_tools&mt=8&ppid=3fcfb11b-cc6e-439e-a1bc-1ecffc5d161a" data-track="storage_est_appstore">حمّل <span dir="ltr">CleanSight</span> من <span dir="ltr">App Store</span></a>
       <p class="store-note" style="text-align:center">الفحص مجاني. النتائج والتنظيف تتطلب <span dir="ltr">Pro</span>.</p>
     </div>
 
-    <div class="tool-card glass reveal" style="grid-column:1 / -1">
+    <div class="tool-card glass reveal">
       <div class="chip-row">
-        <span class="chip"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></svg> مقارنة بأسعار المتجر الحقيقية</span>
-        <span class="chip">توفير بدل الترقية الشهرية</span>
+        <span class="chip"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg> فحص <span dir="ltr">k-Anonymity SHA-1</span></span>
+        <span class="chip">كلمة المرور تبقى على جهازك</span>
       </div>
-      <h2>حاسبة تكلفة <span dir="ltr">iCloud+</span> مقابل <span dir="ltr">CleanSight</span></h2>
-      <p class="muted">قارن بين دفع اشتراك <span dir="ltr">iCloud+</span> الشهري لسنوات مقابل تفريغ جيجابايت من صور وفيديوهات الآيفون محليًا مع <span dir="ltr">CleanSight</span> مدى الحياة بدفعة واحدة.</p>
-      <form id="icloudCalcForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
-        <div class="field">
-          <label for="icCurrency"><span>المتجر / العملة</span></label>
-          <select id="icCurrency">
-            <option value="SAR" selected>السعودية (ريال سعودي)</option>
-            <option value="AED">الإمارات (درهم إماراتي)</option>
-            <option value="USD">دولي (دولار أمريكي)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="icTier"><span>باقة <span dir="ltr">iCloud+</span></span></label>
-          <select id="icTier">
-            <option value="200gb">iCloud+ 200 جيجا</option>
-            <option value="2tb">iCloud+ 2 تيرا</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="icYears"><span>المدة الزمنية</span><strong id="icYearsVal">5 سنوات</strong></label>
-          <input id="icYears" type="range" min="1" max="5" step="1" value="5">
-        </div>
+      <h2>فحص تسريب كلمات المرور بخصوصية</h2>
+      <p class="muted">أدخل أي كلمة مرور للتحقق من ظهورها في تسريبات البيانات المعروفة. يحسب المتصفح بصمة <span dir="ltr">SHA-1</span> محليًا ويرسل أول 5 أحرف فقط — ولا تغادر كلمة مرورك الحقيقية جهازك أبدًا.</p>
+      <form id="breachForm" class="field" autocomplete="off">
+        <label for="breachInput">كلمة المرور للفحص</label>
+        <input id="breachInput" type="password" placeholder="اكتب كلمة المرور للفحص المحلي" autocomplete="new-password" required>
+        <button id="breachBtn" type="submit" class="btn btn-glass btn-block">افحص بخصوصية الآن</button>
       </form>
-      <div class="tool-result" aria-live="polite">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
-          <div>
-            <span class="chapter">إجمالي اشتراك <span dir="ltr">iCloud+</span></span>
-            <div id="icCloudTotal" class="metric-big" dir="ltr">899.40 SAR</div>
-            <span id="icCloudSub" class="fine">14.99 ر.س شهريًا × 60 شهرًا</span>
-          </div>
-          <div>
-            <span class="chapter"><span dir="ltr">CleanSight</span> مدى الحياة</span>
-            <div id="icCleanTotal" class="metric-big" dir="ltr">149.99 SAR</div>
-            <span id="icCleanSub" class="fine">دفعة واحدة · المشاركة العائلية لحتى 6 أجهزة</span>
-          </div>
-          <div>
-            <span class="chapter">الفرق المتوقع</span>
-            <div id="icSavings" class="metric-big" dir="ltr" style="color:var(--ok,#00c864)">749.41 SAR</div>
-            <span class="fine">مع حاجب سفاري وفلتر رسائل الاحتيال وخزنة <span dir="ltr">Face ID</span>.</span>
-          </div>
-        </div>
+      <div id="breachResult" class="tool-result" aria-live="polite">
+        <span class="fine">تظهر النتيجة هنا، وتُمسح الخانة تلقائيًا فور مغادرة الصفحة.</span>
       </div>
-      <div class="calc-actions">
-        <a class="btn btn-primary" href="https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_ar_tools&mt=8&ppid=3fcfb11b-cc6e-439e-a1bc-1ecffc5d161a" data-track="icloud_calc_appstore">فرّغ مساحة آيفونك قبل ترقية <span dir="ltr">iCloud+</span></a>
-        <button id="icSharePngBtn" type="button" class="btn btn-glass" data-track="icloud_receipt_png">حفظ فاتورة المقارنة PNG</button>
-        <button id="icShareXBtn" type="button" class="btn btn-glass" data-track="icloud_share_x">مشاركة على X</button>
-      </div>
-      <p id="icShareStatus" class="fine" aria-live="polite" style="margin-top:4px"></p>
+      <p class="fine">نفس التقنية مدمجة داخل تطبيق <span dir="ltr">CleanSight</span> على <span dir="ltr">iPhone</span> بجانب فحص لقطات الشاشة وحاجب <span dir="ltr">Safari</span> وفلتر رسائل الاحتيال العربية.</p>
     </div>
 
     <div class="tool-card glass reveal" style="grid-column:1 / -1">
@@ -174,7 +177,7 @@
       <h2>فاحص رسائل الاحتيال النصية <span dir="ltr">SMS</span> مجانًا</h2>
       <p class="muted">وصلتك رسالة شحنة أرامكس أو سبل أو إيقاف بطاقة مدى أو تحديث أبشر؟ افحصها محليًا في متصفحك قبل الضغط على أي رابط بنفس قواعد فلتر <span dir="ltr">CleanSight</span> للآيفون.</p>
       <div class="calc-actions">
-        <a class="btn btn-primary" href="/ar/scam-check/" data-track="tools_open_scam_check">افتح فاحص رسائل الاحتيال الآن</a>
+        <a class="btn btn-glass" href="/ar/scam-check/" data-track="tools_open_scam_check">افتح فاحص رسائل الاحتيال الآن</a>
       </div>
     </div>
   </div>
@@ -191,6 +194,6 @@
       <nav aria-label="Footer"><a href="/ar/">الرئيسية</a><a href="/ar/guides/">الأدلة</a><a href="/ar/tools/">أدوات مجانية</a><a href="/ar/scam-check/">فحص رسائل الاحتيال</a><a href="/press/">للإعلام</a><a href="/contact/">تواصل</a><a href="/support/">الدعم</a><a href="/privacy/">الخصوصية</a><a href="/terms/">الشروط</a><a href="/">English</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=e619f9538e" defer></script>
+  <script src="/assets/site.js?v=01c66698ab" defer></script>
 </body>
 </html>
