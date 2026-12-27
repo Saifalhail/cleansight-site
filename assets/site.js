@@ -52,17 +52,31 @@
     return attr;
   };
   var pageAttr = captureAttribution();
-  // Propagate external utm_source (e.g. producthunt, youtube, hn, peerlist, indieship) into
-  // Apple App Analytics ct= links so web->App Store installs are attributed per source.
-  if (pageAttr.utm_source) {
-    var srcSlug = String(pageAttr.utm_source).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 18);
-    if (srcSlug) {
+  // Propagate external utm_source / utm_campaign / utm_content into Apple App Analytics ct= links
+  // so web->App Store installs split cleanly per campaign & individual ad creative (<= 40 chars).
+  var cleanSlug = function (val, maxLen) {
+    return String(val || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, maxLen || 24);
+  };
+  if (pageAttr.utm_source || pageAttr.utm_campaign) {
+    var srcSlug = cleanSlug(pageAttr.utm_source, 16);
+    var campSlug = cleanSlug(pageAttr.utm_campaign, 22);
+    var contSlug = cleanSlug(pageAttr.utm_content, 12);
+    if (srcSlug || campSlug) {
       var rewriteStoreLinks = function () {
         document.querySelectorAll('a[href*="apps.apple.com/app/apple-store/"]').forEach(function (a) {
           try {
             var u = new URL(a.getAttribute('href'));
             var prevCt = (u.searchParams.get('ct') || 'web').replace(/^web_/, '');
-            var nextCt = ('web_' + srcSlug + '_' + prevCt).slice(0, 40);
+            var nextCt;
+            if (campSlug && contSlug) {
+              nextCt = ('w_' + campSlug + '_' + contSlug).slice(0, 40);
+            } else if (campSlug && srcSlug) {
+              nextCt = ('web_' + srcSlug + '_' + campSlug).slice(0, 40);
+            } else if (srcSlug) {
+              nextCt = ('web_' + srcSlug + '_' + prevCt).slice(0, 40);
+            } else {
+              nextCt = ('web_' + campSlug).slice(0, 40);
+            }
             u.searchParams.set('ct', nextCt);
             a.setAttribute('href', u.toString());
           } catch (_) {}
@@ -203,6 +217,7 @@
     };
     if (pageAttr.utm_source) payload.utm_source = pageAttr.utm_source;
     if (pageAttr.utm_campaign) payload.utm_campaign = pageAttr.utm_campaign;
+    if (pageAttr.utm_content) payload.utm_content = pageAttr.utm_content;
     if (params) {
       Object.keys(params).forEach(function (k) {
         if (params[k] !== undefined && params[k] !== null && params[k] !== '') payload[k] = params[k];
