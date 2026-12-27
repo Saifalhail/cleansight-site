@@ -5,6 +5,7 @@
   // - Inside EEA/UK/Switzerland: defaults denied (zero gtag script loaded) until explicit Accept via
   //   a whisper-quiet floating pill with equal Accept / Reject buttons. Never sends PII or user input.
   var gaId = document.documentElement.getAttribute('data-ga-id') || '';
+  var metaPixelId = document.documentElement.getAttribute('data-meta-pixel-id') || '';
   var CONSENT_KEY = 'cs_analytics_consent_v1';
   var UTM_KEY = 'cs_utm_v1';
   var EEA_TZ = {
@@ -74,6 +75,7 @@
   var savedConsent = safeStore(window.localStorage, 'get', CONSENT_KEY);
   var analyticsActive = false;
   var gtagLoaded = false;
+  var fbqLoaded = false;
 
   window.dataLayer = window.dataLayer || [];
   if (typeof window.gtag !== 'function') {
@@ -87,36 +89,63 @@
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaId);
     document.head.appendChild(s);
   };
+  var loadMetaPixel = function () {
+    if (fbqLoaded || !metaPixelId) return;
+    fbqLoaded = true;
+    if (typeof window.fbq !== 'function') {
+      var n = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+      window.fbq = n;
+      if (!window._fbq) window._fbq = n;
+    }
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(s);
+    try {
+      window.fbq('init', metaPixelId);
+      window.fbq('track', 'PageView');
+      var pth = window.location.pathname || '/';
+      if (pth.indexOf('/quiz') !== -1) {
+        window.fbq('track', 'ViewContent', { content_name: 'web2app_quiz', content_category: 'storage_diagnostic' });
+      }
+    } catch (_) {}
+  };
   var enableAnalytics = function (isUpdate) {
-    if (!gaId) return;
-    if (isUpdate) {
-      window.gtag('consent', 'update', {
-        analytics_storage: 'granted',
-        ad_storage: 'denied',
-        ad_user_data: 'denied',
-        ad_personalization: 'denied'
-      });
-    } else {
-      window.gtag('consent', 'default', {
-        analytics_storage: 'granted',
-        ad_storage: 'denied',
-        ad_user_data: 'denied',
-        ad_personalization: 'denied'
-      });
+    if (!gaId && !metaPixelId) return;
+    if (gaId) {
+      if (isUpdate) {
+        window.gtag('consent', 'update', {
+          analytics_storage: 'granted',
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied'
+        });
+      } else {
+        window.gtag('consent', 'default', {
+          analytics_storage: 'granted',
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied'
+        });
+      }
     }
     if (!analyticsActive) {
       analyticsActive = true;
-      window.gtag('js', new Date());
-      window.gtag('config', gaId, {
-        anonymize_ip: true,
-        allow_google_signals: false,
-        allow_ad_personalization_signals: false
-      });
-      loadGtagScript();
+      if (gaId) {
+        window.gtag('js', new Date());
+        window.gtag('config', gaId, {
+          anonymize_ip: true,
+          allow_google_signals: false,
+          allow_ad_personalization_signals: false
+        });
+        loadGtagScript();
+      }
+      loadMetaPixel();
     }
   };
   var trackEvent = function (name, params) {
-    if (!analyticsActive || !gaId) return;
+    if (!analyticsActive) return;
     var payload = {
       page_lang: document.documentElement.lang === 'ar' ? 'ar' : 'en',
       page_path: (window.location.pathname || '/').slice(0, 80)
@@ -128,7 +157,18 @@
         if (params[k] !== undefined && params[k] !== null && params[k] !== '') payload[k] = params[k];
       });
     }
-    try { window.gtag('event', name, payload); } catch (_) {}
+    if (gaId) {
+      try { window.gtag('event', name, payload); } catch (_) {}
+    }
+    if (metaPixelId && typeof window.fbq === 'function') {
+      try {
+        if (name === 'web_tool_used' && payload.tool_name === 'web2app_quiz' && payload.action === 'complete') {
+          window.fbq('track', 'Lead', { content_name: 'web2app_quiz_complete', content_category: 'quiz' });
+        } else if (name === 'web_cta_click' && (payload.cta_target === 'app_store' || payload.cta_target === 'offer_code')) {
+          window.fbq('track', 'Lead', { content_name: payload.track_id || payload.cta_target, content_category: payload.cta_target });
+        }
+      } catch (_) {}
+    }
   };
   var showConsentBar = function () {
     if (document.getElementById('csConsentBar')) return;
@@ -175,7 +215,7 @@
       showConsentBar();
     },
     state: function () {
-      return { gaId: gaId, needsConsent: needsConsent, savedConsent: safeStore(window.localStorage, 'get', CONSENT_KEY), analyticsActive: analyticsActive };
+      return { gaId: gaId, metaPixelId: metaPixelId, needsConsent: needsConsent, savedConsent: safeStore(window.localStorage, 'get', CONSENT_KEY), analyticsActive: analyticsActive };
     }
   };
 
