@@ -88,16 +88,17 @@ section{padding:64px 0}
 .launch-strip a:not(.btn){color:var(--blue-dk)}
 .store-note{font-size:13px;color:var(--ink2)}
 .hero-visual{position:relative;width:min(100%,460px);margin:-6px auto 0}
-/* phones: the first screen is the title and the motion. The download button
-   lives in the sticky bar (site.js shows it while the hero button is hidden),
-   and the intro line follows the motion. */
+/* phones: keep the primary Download CTA visible above the fold right beneath the hero visual,
+   then reveal the sticky bar once the hero CTA scrolls out of view. */
 @media(max-width:899px){
   .hero-copy{display:contents}
   .hero h1{order:1}
-  .hero-visual{order:2;width:min(100%,400px)}
-  .hero .lead{order:3;margin-top:4px}
-  .hero .launch-strip{order:4;margin-top:8px}
-  .hero .actions{display:none}
+  .hero-visual{order:2;width:min(100%,300px)}
+  .hero .actions{order:3;display:flex;margin-top:4px}
+  .hero .actions .btn{width:100%}
+  .hero .actions .store-note{text-align:center}
+  .hero .lead{order:4;margin-top:4px}
+  .hero .launch-strip{order:5;margin-top:8px}
 }
 @media(min-width:900px){
   .hero{padding:44px 0 0}

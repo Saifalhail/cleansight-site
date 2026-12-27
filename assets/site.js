@@ -50,6 +50,26 @@
     return attr;
   };
   var pageAttr = captureAttribution();
+  // Propagate external utm_source (e.g. producthunt, youtube, hn, peerlist, indieship) into
+  // Apple App Analytics ct= links so web->App Store installs are attributed per source.
+  if (pageAttr.utm_source) {
+    var srcSlug = String(pageAttr.utm_source).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 18);
+    if (srcSlug) {
+      var rewriteStoreLinks = function () {
+        document.querySelectorAll('a[href*="apps.apple.com/app/apple-store/"]').forEach(function (a) {
+          try {
+            var u = new URL(a.getAttribute('href'));
+            var prevCt = (u.searchParams.get('ct') || 'web').replace(/^web_/, '');
+            var nextCt = ('web_' + srcSlug + '_' + prevCt).slice(0, 40);
+            u.searchParams.set('ct', nextCt);
+            a.setAttribute('href', u.toString());
+          } catch (_) {}
+        });
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rewriteStoreLinks);
+      else rewriteStoreLinks();
+    }
+  }
   var needsConsent = getRegionMode();
   var savedConsent = safeStore(window.localStorage, 'get', CONSENT_KEY);
   var analyticsActive = false;
@@ -335,16 +355,20 @@
               count = parseInt(parts[1], 10) || 0;
             }
           });
+          var storeAnchor = document.querySelector('a[data-track="icloud_calc_appstore"]') || document.querySelector('#stickyCta a');
+          var breachHref = (storeAnchor && storeAnchor.getAttribute('href')) || 'https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_breach_check&mt=8&ppid=b27506ad-ff91-4871-90e8-16bb42a2c604';
+          var breachCta = '<div class="calc-actions" style="margin-top:8px"><a class="btn btn-primary btn-sm" href="' + breachHref + '" data-track="breach_verdict_cta">' +
+            (isAr ? 'افحص لقطات الشاشة لكلمات المرور والبطاقات' : 'Scan Screenshots for Exposed Passwords & Cards') + '</a></div>';
           if (count > 0) {
             pwOut.className = 'tool-result is-warn';
-            pwOut.innerHTML = isAr
+            pwOut.innerHTML = (isAr
               ? '<strong>ظهرت كلمة المرور هذه في تسريبات سابقة (' + count.toLocaleString('en-US') + ' مرة).</strong><span class="fine">غيّرها فورًا في أي حساب يستخدمها. لم تغادر كلمة المرور جهازك؛ أُرسلت أول 5 أحرف فقط من بصمة SHA-1.</span>'
-              : '<strong>Found in known data breaches (' + count.toLocaleString('en-US') + ' times).</strong><span class="fine">Change this password wherever you reuse it. Your raw password never left this browser — only a 5-character SHA-1 prefix was sent.</span>';
+              : '<strong>Found in known data breaches (' + count.toLocaleString('en-US') + ' times).</strong><span class="fine">Change this password wherever you reuse it. Your raw password never left this browser — only a 5-character SHA-1 prefix was sent.</span>') + breachCta;
           } else {
             pwOut.className = 'tool-result is-ok';
-            pwOut.innerHTML = isAr
+            pwOut.innerHTML = (isAr
               ? '<strong>لم تظهر في قاعدة التسريبات المعروفة.</strong><span class="fine">تحقق محلي بالكامل عبر بادئة SHA-1 من 5 أحرف فقط. احتفظ بها فريدة لكل حساب.</span>'
-              : '<strong>Not found in known public breaches.</strong><span class="fine">Verified locally using only a 5-character SHA-1 prefix. Keep using a unique password per account.</span>';
+              : '<strong>Not found in known public breaches.</strong><span class="fine">Verified locally using only a 5-character SHA-1 prefix. Keep using a unique password per account.</span>') + breachCta;
           }
         });
       }).catch(function () {
