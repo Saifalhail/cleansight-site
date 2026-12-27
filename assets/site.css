@@ -329,4 +329,31 @@ footer .brand{color:var(--ink)}
 .cs-cbtn:hover{background:#E7EEFD;border-color:rgba(36,87,230,.35)}
 .cs-cbtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(max-width:859px){.cs-consent{inset-inline:12px;max-width:none;bottom:calc(12px + env(safe-area-inset-bottom));transition:bottom .2s ease}.cs-consent.lifted{bottom:calc(74px + env(safe-area-inset-bottom))}}
-@media(prefers-reduced-motion:reduce){.bar-fill,.guide-card{transition:none}}
+
+/* interactive Web-to-App diagnostic quiz (/quiz/ & /ar/quiz/) */
+.quiz-stage{padding:14px 0 28px;min-height:calc(100dvh - 88px);display:flex;align-items:center}
+.quiz-card{gap:12px}
+.quiz-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.quiz-progress{height:6px;border-radius:999px;background:rgba(20,26,51,.08);overflow:hidden}
+.quiz-bar{height:100%;border-radius:999px;background:var(--grad);transition:width .24s ease-out}
+.quiz-step{display:flex;flex-direction:column;gap:10px}
+.quiz-step[hidden]{display:none}
+.quiz-step h1{font-size:clamp(22px,5vw,38px);line-height:1.15;margin:0}
+.quiz-step h2{font-size:clamp(20px,4.5vw,30px);line-height:1.18;margin:0}
+.quiz-step .muted{margin:0;font-size:14.5px;line-height:1.4}
+.quiz-options{display:grid;gap:8px}
+.quiz-opt{appearance:none;width:100%;text-align:start;padding:12px 15px;border-radius:14px;border:1px solid var(--line2);background:var(--surface2);color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:54px;transition:transform .14s ease,border-color .16s ease,background .16s ease}
+.quiz-opt strong{font-size:15px;line-height:1.25;color:var(--ink)}
+.quiz-opt span{font-size:13px;color:var(--ink2);line-height:1.35}
+.quiz-opt:hover{border-color:var(--blue);background:#EEF4FF;transform:translateY(-1px)}
+.quiz-opt:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:600px){
+  .quiz-stage{padding:8px 0 20px;align-items:flex-start}
+  .quiz-card{padding:18px 16px;gap:10px}
+  .quiz-top .pill{font-size:12px;padding:4px 10px}
+  .quiz-step .muted{font-size:13.5px}
+  .quiz-opt{padding:11px 13px;min-height:50px}
+  .quiz-opt strong{font-size:14.5px}
+  .quiz-opt span{font-size:12.5px}
+}
+@media(prefers-reduced-motion:reduce){.bar-fill,.guide-card,.quiz-bar,.quiz-opt{transition:none}}

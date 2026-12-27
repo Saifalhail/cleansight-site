@@ -789,4 +789,112 @@
       });
     });
   }
+
+  // Interactive Web-to-App Storage & Shield Diagnostic Quiz (/quiz/ & /ar/quiz/, zero PII).
+  var quizApp = document.getElementById('quizApp');
+  if (quizApp) {
+    var isArQ = quizApp.getAttribute('data-lang') === 'ar' || document.documentElement.lang === 'ar';
+    var qSteps = Array.prototype.slice.call(quizApp.querySelectorAll('.quiz-step'));
+    var qBar = document.getElementById('quizBar');
+    var qLabel = document.getElementById('quizStepLabel');
+    var qAnswers = { pain: 'storage', size: 'medium', family: '6' };
+    var currentStep = 1;
+
+    var showStep = function (n) {
+      currentStep = n;
+      qSteps.forEach(function (el) {
+        var s = Number(el.getAttribute('data-step'));
+        el.hidden = s !== n;
+      });
+      if (qBar) qBar.style.width = (n >= 4 ? 100 : Math.round((n / 3) * 100)) + '%';
+      if (qLabel) {
+        qLabel.textContent = n >= 4
+          ? (isArQ ? 'النتيجة المخصّصة' : 'Your Custom Plan')
+          : (isArQ ? ('الخطوة ' + n + ' من 3') : ('Step ' + n + ' of 3'));
+      }
+    };
+
+    var renderVerdict = function () {
+      var gbMap = isArQ
+        ? { small: '2.5 – 4.5 جيجا', medium: '6.0 – 12.5 جيجا', large: '15 – 35+ جيجا' }
+        : { small: '2.5 – 4.5 GB', medium: '6.0 – 12.5 GB', large: '15 – 35+ GB' };
+      var saveMap = isArQ
+        ? { small: '749.41 ر.س', medium: '749.41 ر.س', large: '2,549.41 ر.س' }
+        : { small: '$129.41', medium: '$129.41', large: '$549.41' };
+      var famCount = Number(qAnswers.family) || 6;
+      var yr1 = isArQ ? 69.99 : 24.99;
+      var perPhoneMo = (yr1 / 12 / famCount).toFixed(2);
+      var gbText = gbMap[qAnswers.size] || gbMap.medium;
+      var saveText = saveMap[qAnswers.size] || saveMap.medium;
+      var perPhoneText = isArQ ? (perPhoneMo + ' ر.س/شهر') : ('$' + perPhoneMo + '/mo');
+
+      var titleEl = document.getElementById('quizVerdictTitle');
+      var gbEl = document.getElementById('quizGbVal');
+      var saveEl = document.getElementById('quizSaveVal');
+      var perEl = document.getElementById('quizPerPhoneVal');
+      var listEl = document.getElementById('quizChecklist');
+
+      if (gbEl) gbEl.textContent = gbText;
+      if (saveEl) saveEl.textContent = saveText;
+      if (perEl) perEl.textContent = perPhoneText;
+      if (titleEl) {
+        titleEl.textContent = isArQ
+          ? ('استعد ' + gbText + ' ووفّر ' + saveText + ' مقارنة بـ 5 سنوات iCloud+')
+          : ('Reclaim ' + gbText + ' & save ' + saveText + ' vs. 5 years of iCloud+');
+      }
+      if (listEl) {
+        var bullets = isArQ
+          ? [
+              qAnswers.pain === 'scams'
+                ? 'تفعيل فلتر رسائل الاحتيال العربية دون إنترنت + حاجب إعلانات Safari (5,000+ قاعدة).'
+                : 'تنظيف الصور المكررة والضبابية وضغط فيديوهات 4K محليًا بصيغة HEVC دون رفعها للسحابة.',
+              qAnswers.pain === 'privacy'
+                ? 'فحص لقطات الهوية والآيبان والبطاقات وقفلها في خزنة Face ID بدون iCloud.'
+                : 'فحص الخصوصية التلقائي للقطات البطاقات والهويات + خزنة Face ID معزولة.',
+              famCount > 1
+                ? ('تغطية ' + famCount + ' أجهزة iPhone لعائلتك بخطة واحدة عبر المشاركة العائلية.')
+                : 'سعر واضح دون اشتراكات أسبوعية مخفية — ويعمل حتى في وضع الطيران.'
+            ]
+          : [
+              qAnswers.pain === 'scams'
+                ? 'Activate offline SMS Scam Filter + 5,000+ rule Safari Ad & Cookie Blocker in 20 seconds.'
+                : 'Clean duplicate/blurry shots & shrink oversized 4K videos locally with hardware HEVC.',
+              qAnswers.pain === 'privacy'
+                ? 'Run local Privacy Scan OCR for exposed IDs, cards & passwords and lock them in Face ID Vault.'
+                : 'Zero-iCloud Face ID Vault + Privacy Scan OCR keeps exposed ID & card screenshots safe.',
+              famCount > 1
+                ? ('Covers ' + famCount + ' family iPhones on one Apple Family Sharing plan (' + perPhoneText + ' per phone Year 1).')
+                : 'Zero $9.99/week subscription traps — core cleanup and protection work even in Airplane Mode.'
+            ];
+        listEl.innerHTML = bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('');
+      }
+      trackEvent('web_tool_used', {
+        tool_name: 'web2app_quiz',
+        action: 'complete',
+        result_class: qAnswers.pain + '_' + qAnswers.size + '_' + qAnswers.family
+      });
+    };
+
+    quizApp.querySelectorAll('.quiz-opt').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var q = btn.getAttribute('data-q');
+        var v = btn.getAttribute('data-val');
+        if (q && v) qAnswers[q] = v;
+        if (currentStep === 1) {
+          trackEvent('web_tool_used', { tool_name: 'web2app_quiz', action: 'step1_' + v });
+          showStep(2);
+        } else if (currentStep === 2) {
+          showStep(3);
+        } else if (currentStep === 3) {
+          renderVerdict();
+          showStep(4);
+        }
+      });
+    });
+    quizApp.querySelectorAll('.quiz-back').forEach(function (b) {
+      b.addEventListener('click', function () { showStep(Math.max(1, currentStep - 1)); });
+    });
+    var restartBtn = document.getElementById('quizRestartBtn');
+    if (restartBtn) restartBtn.addEventListener('click', function () { showStep(1); });
+  }
 })();
