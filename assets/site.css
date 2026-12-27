@@ -347,13 +347,20 @@ footer .brand{color:var(--ink)}
 .quiz-opt span{font-size:13px;color:var(--ink2);line-height:1.35}
 .quiz-opt:hover{border-color:var(--blue);background:#EEF4FF;transform:translateY(-1px)}
 .quiz-opt:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.quiz-fasttrack{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding-top:10px;border-top:1px solid var(--line);text-align:center}
+.quiz-fasttrack .btn{width:100%}
+.quiz-fasttrack .fine{margin:0;font-size:12px}
 @media(max-width:600px){
-  .quiz-stage{padding:8px 0 20px;align-items:flex-start}
-  .quiz-card{padding:18px 16px;gap:10px}
+  .quiz-stage{padding:6px 0 16px;align-items:flex-start}
+  .quiz-card{padding:16px 14px;gap:9px}
   .quiz-top .pill{font-size:12px;padding:4px 10px}
-  .quiz-step .muted{font-size:13.5px}
-  .quiz-opt{padding:11px 13px;min-height:50px}
-  .quiz-opt strong{font-size:14.5px}
-  .quiz-opt span{font-size:12.5px}
+  .quiz-step{gap:8px}
+  .quiz-step h1{font-size:clamp(21px,5.5vw,28px)}
+  .quiz-step .muted{font-size:13px}
+  .quiz-options{gap:7px}
+  .quiz-opt{padding:10px 12px;min-height:48px}
+  .quiz-opt strong{font-size:14px}
+  .quiz-opt span{font-size:12px}
+  .quiz-fasttrack{padding-top:8px;gap:4px}
 }
 @media(prefers-reduced-motion:reduce){.bar-fill,.guide-card,.quiz-bar,.quiz-opt{transition:none}}

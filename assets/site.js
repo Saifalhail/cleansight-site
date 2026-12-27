@@ -6,6 +6,7 @@
   //   a whisper-quiet floating pill with equal Accept / Reject buttons. Never sends PII or user input.
   var gaId = document.documentElement.getAttribute('data-ga-id') || '';
   var metaPixelId = document.documentElement.getAttribute('data-meta-pixel-id') || '';
+  var metaCapiUrl = document.documentElement.getAttribute('data-meta-capi-url') || '';
   var CONSENT_KEY = 'cs_analytics_consent_v1';
   var UTM_KEY = 'cs_utm_v1';
   var EEA_TZ = {
@@ -89,27 +90,77 @@
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaId);
     document.head.appendChild(s);
   };
+  var readCookie = function (name) {
+    try {
+      var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    } catch (_) { return ''; }
+  };
+  var getMetaIds = function () {
+    var fbc = readCookie('_fbc');
+    if (!fbc && pageAttr.fbclid) fbc = 'fb.1.' + Date.now() + '.' + pageAttr.fbclid;
+    var fbp = readCookie('_fbp');
+    return { fbc: fbc, fbp: fbp };
+  };
+  var makeEventId = function (prefix) {
+    return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+  };
+  var sendMetaCapi = function (eventName, eventId, customData) {
+    if (!metaCapiUrl || !eventName || !eventId) return;
+    try {
+      var ids = getMetaIds();
+      var payload = {
+        event_name: eventName,
+        event_id: eventId,
+        event_source_url: 'https://cleansight.ai' + (window.location.pathname || '/'),
+      };
+      if (ids.fbc) payload.fbc = ids.fbc;
+      if (ids.fbp) payload.fbp = ids.fbp;
+      if (customData && customData.content_name) payload.content_name = String(customData.content_name).slice(0, 64);
+      if (customData && customData.content_category) payload.content_category = String(customData.content_category).slice(0, 64);
+      var serialized = JSON.stringify(payload);
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(metaCapiUrl, serialized);
+      } else if (typeof window.fetch === 'function') {
+        window.fetch(metaCapiUrl, { method: 'POST', mode: 'cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: serialized }).catch(function () {});
+      }
+    } catch (_) {}
+  };
+  var fireMetaEvent = function (eventName, customData, prefix) {
+    if (!metaPixelId) return;
+    var eid = makeEventId(prefix || 'ev');
+    if (typeof window.fbq === 'function') {
+      try {
+        if (customData) window.fbq('track', eventName, customData, { eventID: eid });
+        else window.fbq('track', eventName, {}, { eventID: eid });
+      } catch (_) {}
+    }
+    sendMetaCapi(eventName, eid, customData);
+  };
   var loadMetaPixel = function () {
     if (fbqLoaded || !metaPixelId) return;
     fbqLoaded = true;
-    if (typeof window.fbq !== 'function') {
-      var n = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
-      n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
-      window.fbq = n;
-      if (!window._fbq) window._fbq = n;
-    }
-    var s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://connect.facebook.net/en_US/fbevents.js';
-    document.head.appendChild(s);
-    try {
-      window.fbq('init', metaPixelId);
-      window.fbq('track', 'PageView');
-      var pth = window.location.pathname || '/';
-      if (pth.indexOf('/quiz') !== -1) {
-        window.fbq('track', 'ViewContent', { content_name: 'web2app_quiz', content_category: 'storage_diagnostic' });
+    var booted = window.__csFbBoot && window.__csFbBoot.pixelId === metaPixelId;
+    if (!booted) {
+      if (typeof window.fbq !== 'function') {
+        var n = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+        n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+        window.fbq = n;
+        if (!window._fbq) window._fbq = n;
       }
-    } catch (_) {}
+      if (!document.querySelector('script[src*="connect.facebook.net/en_US/fbevents.js"]')) {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+        document.head.appendChild(s);
+      }
+      try { window.fbq('init', metaPixelId); } catch (_) {}
+      fireMetaEvent('PageView', null, 'pv');
+    }
+    var pth = window.location.pathname || '/';
+    if (pth.indexOf('/quiz') !== -1) {
+      fireMetaEvent('ViewContent', { content_name: 'web2app_quiz', content_category: 'storage_diagnostic' }, 'vc');
+    }
   };
   var enableAnalytics = function (isUpdate) {
     if (!gaId && !metaPixelId) return;
@@ -163,9 +214,9 @@
     if (metaPixelId && typeof window.fbq === 'function') {
       try {
         if (name === 'web_tool_used' && payload.tool_name === 'web2app_quiz' && payload.action === 'complete') {
-          window.fbq('track', 'Lead', { content_name: 'web2app_quiz_complete', content_category: 'quiz' });
+          fireMetaEvent('Lead', { content_name: 'web2app_quiz_complete', content_category: 'quiz' }, 'ld');
         } else if (name === 'web_cta_click' && (payload.cta_target === 'app_store' || payload.cta_target === 'offer_code')) {
-          window.fbq('track', 'Lead', { content_name: payload.track_id || payload.cta_target, content_category: payload.cta_target });
+          fireMetaEvent('Lead', { content_name: payload.track_id || payload.cta_target, content_category: payload.cta_target }, 'ld');
         }
       } catch (_) {}
     }
@@ -830,14 +881,14 @@
     });
   }
 
-  // Interactive Web-to-App Storage & Shield Diagnostic Quiz (/quiz/ & /ar/quiz/, zero PII).
+  // Interactive 2-Tap Web-to-App Storage & Shield Diagnostic Quiz (/quiz/ & /ar/quiz/, zero PII).
   var quizApp = document.getElementById('quizApp');
   if (quizApp) {
     var isArQ = quizApp.getAttribute('data-lang') === 'ar' || document.documentElement.lang === 'ar';
     var qSteps = Array.prototype.slice.call(quizApp.querySelectorAll('.quiz-step'));
     var qBar = document.getElementById('quizBar');
     var qLabel = document.getElementById('quizStepLabel');
-    var qAnswers = { pain: 'storage', size: 'medium', family: '6' };
+    var qAnswers = { pain: 'storage', size: 'medium' };
     var currentStep = 1;
 
     var showStep = function (n) {
@@ -846,27 +897,24 @@
         var s = Number(el.getAttribute('data-step'));
         el.hidden = s !== n;
       });
-      if (qBar) qBar.style.width = (n >= 4 ? 100 : Math.round((n / 3) * 100)) + '%';
+      if (qBar) qBar.style.width = (n >= 3 ? 100 : Math.round((n / 2) * 100)) + '%';
       if (qLabel) {
-        qLabel.textContent = n >= 4
+        qLabel.textContent = n >= 3
           ? (isArQ ? 'النتيجة المخصّصة' : 'Your Custom Plan')
-          : (isArQ ? ('الخطوة ' + n + ' من 3') : ('Step ' + n + ' of 3'));
+          : (isArQ ? ('الخطوة ' + n + ' من 2') : ('Step ' + n + ' of 2'));
       }
     };
 
     var renderVerdict = function () {
       var gbMap = isArQ
-        ? { small: '2.5 – 4.5 جيجا', medium: '6.0 – 12.5 جيجا', large: '15 – 35+ جيجا' }
-        : { small: '2.5 – 4.5 GB', medium: '6.0 – 12.5 GB', large: '15 – 35+ GB' };
+        ? { small: '4 – 8 جيجا', medium: '10 – 22 جيجا', large: '20 – 40+ جيجا' }
+        : { small: '4 – 8 GB', medium: '10 – 22 GB', large: '20 – 40+ GB' };
       var saveMap = isArQ
         ? { small: '749.41 ر.س', medium: '749.41 ر.س', large: '2,549.41 ر.س' }
         : { small: '$129.41', medium: '$129.41', large: '$549.41' };
-      var famCount = Number(qAnswers.family) || 6;
-      var yr1 = isArQ ? 69.99 : 24.99;
-      var perPhoneMo = (yr1 / 12 / famCount).toFixed(2);
       var gbText = gbMap[qAnswers.size] || gbMap.medium;
       var saveText = saveMap[qAnswers.size] || saveMap.medium;
-      var perPhoneText = isArQ ? (perPhoneMo + ' ر.س/شهر') : ('$' + perPhoneMo + '/mo');
+      var perPhoneText = isArQ ? '0.97 ر.س/شهر' : '$0.35/mo';
 
       var titleEl = document.getElementById('quizVerdictTitle');
       var gbEl = document.getElementById('quizGbVal');
@@ -885,33 +933,25 @@
       if (listEl) {
         var bullets = isArQ
           ? [
-              qAnswers.pain === 'scams'
-                ? 'تفعيل فلتر رسائل الاحتيال العربية دون إنترنت + حاجب إعلانات Safari (5,000+ قاعدة).'
+              qAnswers.pain === 'security'
+                ? 'تفعيل فلتر رسائل الاحتيال العربية دون إنترنت + حاجب إعلانات Safari (5,000+ قاعدة) + خزنة Face ID.'
                 : 'تنظيف الصور المكررة والضبابية وضغط فيديوهات 4K محليًا بصيغة HEVC دون رفعها للسحابة.',
-              qAnswers.pain === 'privacy'
-                ? 'فحص لقطات الهوية والآيبان والبطاقات وقفلها في خزنة Face ID بدون iCloud.'
-                : 'فحص الخصوصية التلقائي للقطات البطاقات والهويات + خزنة Face ID معزولة.',
-              famCount > 1
-                ? ('تغطية ' + famCount + ' أجهزة iPhone لعائلتك بخطة واحدة عبر المشاركة العائلية.')
-                : 'سعر واضح دون اشتراكات أسبوعية مخفية — ويعمل حتى في وضع الطيران.'
+              'تغطية حتى 6 أجهزة iPhone لعائلتك بخطة واحدة عبر المشاركة العائلية (أقل من ريال شهريًا لكل جهاز).',
+              'يعمل 100% على جهازك حتى في وضع الطيران — دون اشتراكات أسبوعية مخفية.'
             ]
           : [
-              qAnswers.pain === 'scams'
-                ? 'Activate offline SMS Scam Filter + 5,000+ rule Safari Ad & Cookie Blocker in 20 seconds.'
+              qAnswers.pain === 'security'
+                ? 'Activate offline SMS Scam Filter + 5,000+ rule Safari Ad & Cookie Blocker + zero-iCloud Face ID Vault.'
                 : 'Clean duplicate/blurry shots & shrink oversized 4K videos locally with hardware HEVC.',
-              qAnswers.pain === 'privacy'
-                ? 'Run local Privacy Scan OCR for exposed IDs, cards & passwords and lock them in Face ID Vault.'
-                : 'Zero-iCloud Face ID Vault + Privacy Scan OCR keeps exposed ID & card screenshots safe.',
-              famCount > 1
-                ? ('Covers ' + famCount + ' family iPhones on one Apple Family Sharing plan (' + perPhoneText + ' per phone Year 1).')
-                : 'Zero $9.99/week subscription traps — core cleanup and protection work even in Airplane Mode.'
+              'Covers up to 6 family iPhones on one Apple Family Sharing plan ($0.35/mo per phone Year 1).',
+              'Zero $9.99/week traps — core cleanup and protection work even in Airplane Mode.'
             ];
         listEl.innerHTML = bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('');
       }
       trackEvent('web_tool_used', {
         tool_name: 'web2app_quiz',
         action: 'complete',
-        result_class: qAnswers.pain + '_' + qAnswers.size + '_' + qAnswers.family
+        result_class: qAnswers.pain + '_' + qAnswers.size
       });
     };
 
@@ -924,10 +964,8 @@
           trackEvent('web_tool_used', { tool_name: 'web2app_quiz', action: 'step1_' + v });
           showStep(2);
         } else if (currentStep === 2) {
-          showStep(3);
-        } else if (currentStep === 3) {
           renderVerdict();
-          showStep(4);
+          showStep(3);
         }
       });
     });
