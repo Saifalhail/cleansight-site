@@ -229,9 +229,12 @@
     if (metaPixelId && typeof window.fbq === 'function') {
       try {
         if (name === 'web_tool_used' && payload.tool_name === 'web2app_quiz' && payload.action === 'complete') {
-          fireMetaEvent('Lead', { content_name: 'web2app_quiz_complete', content_category: 'quiz' }, 'ld');
+          fireMetaEvent('ViewContent', { content_name: 'web2app_quiz_complete', content_category: 'quiz' }, 'vc');
         } else if (name === 'web_cta_click' && (payload.cta_target === 'app_store' || payload.cta_target === 'offer_code')) {
-          fireMetaEvent('Lead', { content_name: payload.track_id || payload.cta_target, content_category: payload.cta_target }, 'ld');
+          if (!safeStore(window.sessionStorage, 'get', 'cs_meta_lead_fired_v1')) {
+            safeStore(window.sessionStorage, 'set', 'cs_meta_lead_fired_v1', '1');
+            fireMetaEvent('Lead', { content_name: payload.track_id || payload.cta_target, content_category: payload.cta_target }, 'ld');
+          }
         }
       } catch (_) {}
     }
