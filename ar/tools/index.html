@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/site.css?v=9e464aa2d1">
+  <link rel="stylesheet" href="/assets/site.css?v=65d020ba5a">
   <script>(function(){try{var p="2268130417419040",c="https://admin.cleansight.ai/api/meta-event",rp="a2_k9ei0hsqe0fa";var sp=new URLSearchParams(location.search),r=sp.get("cs_region");var eea={"Europe/London":1,"Europe/Belfast":1,"Europe/Jersey":1,"Europe/Guernsey":1,"Europe/Isle_of_Man":1,"Europe/Dublin":1,"Europe/Paris":1,"Europe/Berlin":1,"Europe/Busingen":1,"Europe/Madrid":1,"Europe/Rome":1,"Europe/Amsterdam":1,"Europe/Brussels":1,"Europe/Vienna":1,"Europe/Zurich":1,"Europe/Stockholm":1,"Europe/Oslo":1,"Europe/Copenhagen":1,"Europe/Helsinki":1,"Europe/Warsaw":1,"Europe/Prague":1,"Europe/Budapest":1,"Europe/Athens":1,"Europe/Lisbon":1,"Europe/Bucharest":1,"Europe/Sofia":1,"Europe/Zagreb":1,"Europe/Bratislava":1,"Europe/Ljubljana":1,"Europe/Tallinn":1,"Europe/Riga":1,"Europe/Vilnius":1,"Europe/Luxembourg":1,"Europe/Malta":1,"Europe/Nicosia":1,"Europe/Vaduz":1,"Atlantic/Reykjavik":1,"Atlantic/Canary":1,"Atlantic/Madeira":1,"Atlantic/Azores":1,"Europe/Mariehamn":1,"Arctic/Longyearbyen":1};var tz=(Intl&&Intl.DateTimeFormat)?(Intl.DateTimeFormat().resolvedOptions().timeZone||""):"";var need=r==="eea"?true:(r==="row"?false:!!eea[tz]);var saved="";try{saved=localStorage.getItem("cs_analytics_consent_v1")||"";}catch(_){}if(need&&saved!=="granted")return;var cm=function(k){var m=document.cookie.match(new RegExp("(?:^|;\\s*)"+k+"=([^;]+)"));return m?decodeURIComponent(m[1]):"";};var fbc=cm("_fbc"),fbclid=sp.get("fbclid");if(fbclid){var nf="fb.1."+Date.now()+"."+fbclid.slice(0,180);if(!fbc||fbc.indexOf(fbclid.slice(0,40))===-1){fbc=nf;try{document.cookie="_fbc="+encodeURIComponent(fbc)+";path=/;max-age=7776000;SameSite=Lax";}catch(_){}}}var fbp=cm("_fbp");if(!fbp){fbp="fb.1."+Date.now()+"."+Math.floor(1e9+Math.random()*9e9);try{document.cookie="_fbp="+encodeURIComponent(fbp)+";path=/;max-age=7776000;SameSite=Lax";}catch(_){}}if(typeof window.fbq!=="function"){var n=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments);};n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];window.fbq=n;if(!window._fbq)window._fbq=n;}var s=document.createElement("script");s.async=!0;s.src="https://connect.facebook.net/en_US/fbevents.js";document.head.appendChild(s);var id="pv_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10);window.__csFbBoot={pixelId:p,pvId:id};window.fbq("init",p);window.fbq("track","PageView",{},{eventID:id});var body={event_name:"PageView",event_id:id,event_source_url:"https://cleansight.ai"+(location.pathname||"/")};if(fbc)body.fbc=fbc;if(fbp)body.fbp=fbp;if(navigator.sendBeacon)navigator.sendBeacon(c,JSON.stringify(body));if(typeof window.rdt!=="function"){var q=window.rdt=function(){q.sendEvent?q.sendEvent.apply(q,arguments):q.callQueue.push(arguments);};q.callQueue=[];}var rs=document.createElement("script");rs.async=!0;rs.src="https://www.redditstatic.com/ads/pixel.js?pixel_id="+rp;document.head.appendChild(rs);var rid="rpv_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10);window.__csRdtBoot={pixelId:rp,pvId:rid};window.rdt("init",rp);window.rdt("track","PageVisit",{conversionId:rid});}catch(_){}})();</script>
 </head>
 <body>
@@ -64,7 +64,8 @@
           <select id="icCurrency">
             <option value="SAR" selected>السعودية (ريال سعودي)</option>
             <option value="AED">الإمارات (درهم إماراتي)</option>
-            <option value="USD">دولي (دولار أمريكي)</option>
+            <option value="QAR">قطر (ريال قطري)</option>
+            <option value="USD">دولي / الكويت (دولار أمريكي)</option>
           </select>
         </div>
         <div class="field">
@@ -83,8 +84,8 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
           <div>
             <span class="chapter">إجمالي اشتراك <span dir="ltr">iCloud+</span></span>
-            <div id="icCloudTotal" class="metric-big" dir="ltr">899.40 SAR</div>
-            <span id="icCloudSub" class="fine">14.99 ر.س شهريًا × 60 شهرًا</span>
+            <div id="icCloudTotal" class="metric-big" dir="ltr">779.40 SAR</div>
+            <span id="icCloudSub" class="fine">12.99 ر.س شهريًا × 60 شهرًا</span>
           </div>
           <div>
             <span class="chapter"><span dir="ltr">CleanSight</span> مدى الحياة</span>
@@ -93,19 +94,18 @@
           </div>
           <div>
             <span class="chapter">الفرق المتوقع</span>
-            <div id="icSavings" class="metric-big" dir="ltr" style="color:var(--ok,#00c864)">749.41 SAR</div>
+            <div id="icSavings" class="metric-big" dir="ltr" style="color:var(--ok,#00c864)">629.41 SAR</div>
             <span class="fine">مع حاجب سفاري وفلتر رسائل الاحتيال وخزنة <span dir="ltr">Face ID</span>.</span>
           </div>
         </div>
       </div>
       <div class="calc-actions">
-        <a id="icDynamicCta" class="btn btn-primary" href="https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_ar_tools&mt=8&ppid=3fcfb11b-cc6e-439e-a1bc-1ecffc5d161a" data-track="icloud_calc_appstore">وفّر 749.41 SAR — فرّغ مساحة آيفونك</a>
-        <a class="btn btn-glass" href="https://apps.apple.com/redeem?ctx=offercodes&amp;id=6814124358&amp;code=DEALS2027" data-track="icloud_calc_deals2027">فعّل DEALS2027 (69.99 ر.س السنة الأولى)</a>
-        <button id="icSharePngBtn" type="button" class="btn btn-glass" data-track="icloud_receipt_png">حفظ فاتورة المقارنة PNG</button>
-        <button id="icShareXBtn" type="button" class="btn btn-glass" data-track="icloud_share_x">مشاركة على X</button>
+        <a id="icDynamicCta" class="btn btn-primary" href="https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_ar_tools&mt=8&ppid=3fcfb11b-cc6e-439e-a1bc-1ecffc5d161a" data-track="icloud_calc_appstore">وفّر 629.41 SAR — فرّغ مساحة آيفونك</a>
+        <button id="icSharePngBtn" type="button" class="btn btn-glass btn-sm" data-track="icloud_receipt_png">حفظ فاتورة المقارنة PNG</button>
+        <button id="icShareXBtn" type="button" class="btn btn-glass btn-sm" data-track="icloud_share_x">مشاركة على X</button>
       </div>
       <p id="icShareStatus" class="fine" aria-live="polite" style="margin-top:4px"></p>
-      <p class="store-note">الفحص مجاني. نتائج أول فحص سريع وأول 10 صور مجانية؛ التنظيف الكامل وحزمة الأمان تتطلب <span dir="ltr">Pro</span>.</p>
+      <p class="store-note">الفحص مجاني. كود خصم السنة الأولى بعد التحميل: <code dir="ltr">DEALS2027</code> (ينتهي 31 يناير).</p>
     </div>
 
     <div class="tool-card glass reveal">
@@ -148,7 +148,7 @@
         </div>
         <p class="fine" style="margin-top:6px">هذا تقدير تقريبي فقط — افحص مكتبتك الحقيقية مجانًا داخل تطبيق <span dir="ltr">CleanSight</span>.</p>
       </div>
-      <a class="btn btn-glass btn-block" href="https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_ar_tools&mt=8&ppid=3fcfb11b-cc6e-439e-a1bc-1ecffc5d161a" data-track="storage_est_appstore">حمّل <span dir="ltr">CleanSight</span> من <span dir="ltr">App Store</span></a>
+      <a class="btn btn-primary btn-block" href="https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_ar_tools&mt=8&ppid=3fcfb11b-cc6e-439e-a1bc-1ecffc5d161a" data-track="storage_est_appstore">افحص مكتبتك الحقيقية مجانًا</a>
       <p class="store-note" style="text-align:center">الفحص مجاني. النتائج والتنظيف تتطلب <span dir="ltr">Pro</span>.</p>
     </div>
 
@@ -168,6 +168,7 @@
         <span class="fine">تظهر النتيجة هنا، وتُمسح الخانة تلقائيًا فور مغادرة الصفحة.</span>
       </div>
       <p class="fine">نفس التقنية مدمجة داخل تطبيق <span dir="ltr">CleanSight</span> على <span dir="ltr">iPhone</span> بجانب فحص لقطات الشاشة وحاجب <span dir="ltr">Safari</span> وفلتر رسائل الاحتيال العربية.</p>
+      <a class="btn btn-primary btn-block" href="https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_ar_tools&mt=8&ppid=3fcfb11b-cc6e-439e-a1bc-1ecffc5d161a" data-track="breach_card_appstore">افحص لقطات الشاشة على آيفونك مجانًا</a>
     </div>
 
     <div class="tool-card glass reveal" style="grid-column:1 / -1">
@@ -178,7 +179,8 @@
       <h2>فاحص رسائل الاحتيال النصية <span dir="ltr">SMS</span> مجانًا</h2>
       <p class="muted">وصلتك رسالة شحنة أرامكس أو سبل أو إيقاف بطاقة مدى أو تحديث أبشر؟ افحصها محليًا في متصفحك قبل الضغط على أي رابط بنفس قواعد فلتر <span dir="ltr">CleanSight</span> للآيفون.</p>
       <div class="calc-actions">
-        <a class="btn btn-glass" href="/ar/scam-check/" data-track="tools_open_scam_check">افتح فاحص رسائل الاحتيال الآن</a>
+        <a class="btn btn-primary" href="https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_ar_tools&mt=8&ppid=3fcfb11b-cc6e-439e-a1bc-1ecffc5d161a" data-track="tools_sms_appstore">احمِ 6 أجهزة لعائلتك مجانًا</a>
+        <a class="card-link" href="/ar/scam-check/" data-track="tools_open_scam_check">افتح فاحص رسائل الاحتيال الآن</a>
       </div>
     </div>
   </div>
@@ -195,6 +197,6 @@
       <nav aria-label="Footer"><a href="/ar/">الرئيسية</a><a href="/ar/guides/">الأدلة</a><a href="/ar/tools/">أدوات مجانية</a><a href="/ar/scam-check/">فحص رسائل الاحتيال</a><a href="/press/">للإعلام</a><a href="/contact/">تواصل</a><a href="/support/">الدعم</a><a href="/privacy/">الخصوصية</a><a href="/terms/">الشروط</a><a href="/">English</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=9e464aa2d1" defer></script>
+  <script src="/assets/site.js?v=65d020ba5a" defer></script>
 </body>
 </html>

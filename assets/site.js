@@ -53,6 +53,17 @@
     return attr;
   };
   var pageAttr = captureAttribution();
+  // Auto-hide Product Hunt / organic launch strips for paid Meta or Reddit ad visitors.
+  if (pageAttr.utm_source && /meta|reddit/i.test(String(pageAttr.utm_source))) {
+    var hideLaunchStrip = function () {
+      document.querySelectorAll('.launch-strip, [data-paid-hide="true"]').forEach(function (el) {
+        el.hidden = true;
+        el.style.display = 'none';
+      });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideLaunchStrip);
+    else hideLaunchStrip();
+  }
   // Propagate external utm_source / utm_campaign / utm_content into Apple App Analytics ct= links
   // so web->App Store installs split cleanly per campaign & individual ad creative (<= 40 chars).
   var cleanSlug = function (val, maxLen) {
@@ -243,7 +254,8 @@
         window.gtag('config', gaId, {
           anonymize_ip: true,
           allow_google_signals: false,
-          allow_ad_personalization_signals: false
+          allow_ad_personalization_signals: false,
+          transport_type: 'beacon'
         });
         loadGtagScript();
       }
@@ -255,7 +267,8 @@
     if (!analyticsActive) return;
     var payload = {
       page_lang: document.documentElement.lang === 'ar' ? 'ar' : 'en',
-      page_path: (window.location.pathname || '/').slice(0, 80)
+      page_path: (window.location.pathname || '/').slice(0, 80),
+      transport_type: 'beacon'
     };
     if (pageAttr.utm_source) payload.utm_source = pageAttr.utm_source;
     if (pageAttr.utm_campaign) payload.utm_campaign = pageAttr.utm_campaign;
@@ -360,7 +373,24 @@
         track_id: trackId || (isOffer ? 'offer_code_link' : 'app_store_link'),
         cta_target: isOffer ? 'offer_code' : 'app_store'
       });
-    } else if (trackId && !target.classList.contains('sample-chip') && trackId !== 'scam_check_submit' && trackId !== 'icloud_receipt_png' && trackId !== 'icloud_share_x') {
+      var isSameTab = (target.getAttribute('target') || '').toLowerCase() !== '_blank';
+      var isPrimaryClick = (ev.button === 0 || ev.button === undefined) && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey;
+      if (!ev.defaultPrevented && isSameTab && isPrimaryClick && analyticsActive && redditPixelId && typeof window.rdt === 'function') {
+        ev.preventDefault();
+        var destUrl = target.href || href;
+        window.setTimeout(function () {
+          window.location.href = destUrl;
+        }, 120);
+      }
+    } else if (
+      trackId &&
+      !target.classList.contains('sample-chip') &&
+      !target.classList.contains('quiz-curr-pill') &&
+      trackId !== 'scam_check_submit' &&
+      trackId !== 'icloud_receipt_png' &&
+      trackId !== 'icloud_share_x' &&
+      trackId !== 'quiz_copy_deals2027'
+    ) {
       trackEvent('web_cta_click', {
         track_id: trackId,
         cta_target: href.indexOf('/tools') !== -1 || href.indexOf('/scam-check') !== -1 ? 'tool' : 'internal'
@@ -518,20 +548,16 @@
               count = parseInt(parts[1], 10) || 0;
             }
           });
-          var storeAnchor = document.querySelector('a[data-track="icloud_calc_appstore"]') || document.querySelector('#stickyCta a');
-          var breachHref = (storeAnchor && storeAnchor.getAttribute('href')) || 'https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_breach_check&mt=8&ppid=b27506ad-ff91-4871-90e8-16bb42a2c604';
-          var breachCta = '<div class="calc-actions" style="margin-top:8px"><a class="btn btn-primary btn-sm" href="' + breachHref + '" data-track="breach_verdict_cta">' +
-            (isAr ? 'افحص لقطات الشاشة لكلمات المرور والبطاقات' : 'Scan Screenshots for Exposed Passwords & Cards') + '</a></div>';
           if (count > 0) {
             pwOut.className = 'tool-result is-warn';
-            pwOut.innerHTML = (isAr
+            pwOut.innerHTML = isAr
               ? '<strong>ظهرت كلمة المرور هذه في تسريبات سابقة (' + count.toLocaleString('en-US') + ' مرة).</strong><span class="fine">غيّرها فورًا في أي حساب يستخدمها. لم تغادر كلمة المرور جهازك؛ أُرسلت أول 5 أحرف فقط من بصمة SHA-1.</span>'
-              : '<strong>Found in known data breaches (' + count.toLocaleString('en-US') + ' times).</strong><span class="fine">Change this password wherever you reuse it. Your raw password never left this browser — only a 5-character SHA-1 prefix was sent.</span>') + breachCta;
+              : '<strong>Found in known data breaches (' + count.toLocaleString('en-US') + ' times).</strong><span class="fine">Change this password wherever you reuse it. Your raw password never left this browser — only a 5-character SHA-1 prefix was sent.</span>';
           } else {
             pwOut.className = 'tool-result is-ok';
-            pwOut.innerHTML = (isAr
+            pwOut.innerHTML = isAr
               ? '<strong>لم تظهر في قاعدة التسريبات المعروفة.</strong><span class="fine">تحقق محلي بالكامل عبر بادئة SHA-1 من 5 أحرف فقط. احتفظ بها فريدة لكل حساب.</span>'
-              : '<strong>Not found in known public breaches.</strong><span class="fine">Verified locally using only a 5-character SHA-1 prefix. Keep using a unique password per account.</span>') + breachCta;
+              : '<strong>Not found in known public breaches.</strong><span class="fine">Verified locally using only a 5-character SHA-1 prefix. Keep using a unique password per account.</span>';
           }
         });
       }).catch(function () {
@@ -618,8 +644,13 @@
     var isArCalc = document.documentElement.lang === 'ar';
     var prices = {
       USD: { sym: '$', after: false, '200gb': 2.99, '2tb': 9.99, lifetime: 69.99 },
-      SAR: { sym: ' SAR', after: true, '200gb': 14.99, '2tb': 44.99, lifetime: 149.99 },
-      AED: { sym: ' AED', after: true, '200gb': 14.99, '2tb': 44.99, lifetime: 249.99 }
+      SAR: { sym: ' SAR', after: true, '200gb': 12.99, '2tb': 44.99, lifetime: 149.99 },
+      AED: { sym: ' AED', after: true, '200gb': 11.99, '2tb': 39.99, lifetime: 249.99 },
+      QAR: { sym: ' QAR', after: true, '200gb': 10.99, '2tb': 36.99, lifetime: 249.99 },
+      GBP: { sym: '£', after: false, '200gb': 2.99, '2tb': 8.99, lifetime: 69.99 },
+      CAD: { sym: 'CA$', after: false, '200gb': 3.99, '2tb': 12.99, lifetime: 99.99 },
+      AUD: { sym: 'A$', after: false, '200gb': 4.49, '2tb': 14.99, lifetime: 109.99 },
+      NZD: { sym: 'NZ$', after: false, '200gb': 4.99, '2tb': 16.99, lifetime: 119.99 }
     };
     var fmtMoney = function (n, cfg) {
       var s = n.toFixed(2);
@@ -898,12 +929,9 @@
           ? 'https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_ar_scam_verdict&mt=8&ppid=05637560-c75e-43e3-8aec-3e1e2a436ad9'
           : 'https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_scam_verdict&mt=8&ppid=b27506ad-ff91-4871-90e8-16bb42a2c604'
       );
-      var dealsHref = 'https://apps.apple.com/redeem?ctx=offercodes&id=6814124358&code=DEALS2027';
       var buildVerdictCta = function (primaryLabel) {
-        var secondaryLabel = isArScam ? 'عرض DEALS2027 (69.99 ر.س)' : 'DEALS2027 ($24.99 Yr 1)';
         return '<div class="calc-actions" style="margin-top:8px">' +
           '<a class="btn btn-primary btn-sm" href="' + verdictStoreHref + '" data-track="scam_verdict_cta">' + primaryLabel + '</a>' +
-          '<a class="btn btn-glass btn-sm" href="' + dealsHref + '" data-track="scam_verdict_deals2027">' + secondaryLabel + '</a>' +
           '</div>';
       };
 
@@ -961,70 +989,206 @@
     var qBar = document.getElementById('quizBar');
     var qLabel = document.getElementById('quizStepLabel');
     var qAnswers = { pain: 'storage', size: 'medium' };
-    var currentStep = 1;
+    var currentStep = '1';
+    var calcTimer = null;
 
-    var showStep = function (n) {
-      currentStep = n;
-      qSteps.forEach(function (el) {
-        var s = Number(el.getAttribute('data-step'));
-        el.hidden = s !== n;
+    // Live Dec 28 App Store Connect storefront prices + official Apple iCloud+ monthly tiers.
+    var QUIZ_STORES = {
+      US: { code: 'USD', enSym: '$', arSym: '$', after: false, annual: 39.99, lifetime: 69.99, ic50: 0.99, ic200: 2.99, ic2tb: 9.99 },
+      UK: { code: 'GBP', enSym: '£', arSym: '£', after: false, annual: 29.99, lifetime: 69.99, ic50: 0.99, ic200: 2.99, ic2tb: 8.99 },
+      CA: { code: 'CAD', enSym: 'CA$', arSym: 'CA$', after: false, annual: 49.99, lifetime: 99.99, ic50: 1.29, ic200: 3.99, ic2tb: 12.99 },
+      AU: { code: 'AUD', enSym: 'A$', arSym: 'A$', after: false, annual: 59.99, lifetime: 109.99, ic50: 1.49, ic200: 4.49, ic2tb: 14.99 },
+      NZ: { code: 'NZD', enSym: 'NZ$', arSym: 'NZ$', after: false, annual: 64.99, lifetime: 119.99, ic50: 1.69, ic200: 4.99, ic2tb: 16.99 },
+      AE: { code: 'AED', enSym: 'AED ', arSym: ' د.إ', after: false, arAfter: true, annual: 129.99, lifetime: 249.99, ic50: 3.99, ic200: 11.99, ic2tb: 39.99 },
+      QA: { code: 'QAR', enSym: 'QAR ', arSym: ' ر.ق', after: false, arAfter: true, annual: 129.99, lifetime: 249.99, ic50: 3.69, ic200: 10.99, ic2tb: 36.99 },
+      KW: { code: 'USD', enSym: '$', arSym: '$', after: false, annual: 34.99, lifetime: 69.99, ic50: 0.99, ic200: 2.99, ic2tb: 9.99 },
+      SA: { code: 'SAR', enSym: 'SAR ', arSym: ' ر.س', after: false, arAfter: true, annual: 99.99, lifetime: 149.99, ic50: 3.99, ic200: 12.99, ic2tb: 44.99 }
+    };
+    var CA_TZ = {
+      'America/Toronto':1,'America/Vancouver':1,'America/Edmonton':1,'America/Winnipeg':1,
+      'America/Halifax':1,'America/St_Johns':1,'America/Regina':1,'America/Montreal':1,
+      'America/Moncton':1,'America/Whitehorse':1,'America/Yellowknife':1,'America/Iqaluit':1,
+      'America/Dawson':1,'America/Thunder_Bay':1,'America/Glace_Bay':1,'America/Goose_Bay':1,
+      'America/Cambridge_Bay':1,'America/Swift_Current':1,'America/Rankin_Inlet':1,
+      'America/Inuvik':1,'America/Creston':1,'America/Dawson_Creek':1,'America/Fort_Nelson':1,
+      'America/Blanc-Sablon':1,'America/Atikokan':1,'America/Rainy_River':1,'America/Resolute':1
+    };
+    var UK_TZ = {
+      'Europe/London':1,'Europe/Belfast':1,'Europe/Jersey':1,'Europe/Guernsey':1,'Europe/Isle_of_Man':1
+    };
+    var detectQuizStore = function () {
+      try {
+        var tz = (Intl && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : '';
+        if (tz === 'Asia/Dubai') return 'AE';
+        if (tz === 'Asia/Qatar') return 'QA';
+        if (tz === 'Asia/Kuwait') return 'KW';
+        if (tz === 'Asia/Riyadh') return 'SA';
+        if (tz.indexOf('Australia/') === 0) return 'AU';
+        if (CA_TZ[tz] || tz.indexOf('Canada/') === 0) return 'CA';
+        if (tz === 'Pacific/Auckland' || tz === 'Pacific/Chatham') return 'NZ';
+        if (UK_TZ[tz]) return 'UK';
+      } catch (_) {}
+      return 'US';
+    };
+    var activeStore = detectQuizStore();
+    var fmtQuizMoney = function (n, cfg) {
+      var num = Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (isArQ && cfg.arAfter) return num + cfg.arSym;
+      if (isArQ) return '\u2066' + cfg.arSym + num + '\u2069';
+      return cfg.enSym + num;
+    };
+    var LRI_ICLOUD = '\u2066iCloud+\u2069';
+    var LRI_CS = '\u2066CleanSight\u2069';
+    var syncCurrencyPills = function () {
+      quizApp.querySelectorAll('.quiz-curr-pill').forEach(function (p) {
+        var isCur = p.getAttribute('data-store') === activeStore;
+        p.classList.toggle('is-active', isCur);
+        p.setAttribute('aria-pressed', isCur ? 'true' : 'false');
       });
-      if (qBar) qBar.style.width = (n >= 3 ? 100 : Math.round((n / 2) * 100)) + '%';
+    };
+
+    var showStep = function (stepKey) {
+      currentStep = String(stepKey);
+      qSteps.forEach(function (el) {
+        el.hidden = el.getAttribute('data-step') !== currentStep;
+      });
+      if (qBar) {
+        qBar.style.width = currentStep === '3' ? '100%' : (currentStep === 'calc' ? '85%' : (currentStep === '2' ? '66%' : '50%'));
+      }
       if (qLabel) {
-        qLabel.textContent = n >= 3
-          ? (isArQ ? 'النتيجة المخصّصة' : 'Your Custom Plan')
-          : (isArQ ? ('الخطوة ' + n + ' من 2') : ('Step ' + n + ' of 2'));
+        if (currentStep === '3') qLabel.textContent = isArQ ? 'خطتك المخصّصة' : 'Your Custom Plan';
+        else if (currentStep === 'calc') qLabel.textContent = isArQ ? 'جاري الحساب...' : 'Calculating...';
+        else qLabel.textContent = isArQ ? ('الخطوة ' + currentStep + ' من 2') : ('Step ' + currentStep + ' of 2');
       }
     };
 
-    var renderVerdict = function () {
-      var gbMap = isArQ
-        ? { small: '4 – 8 جيجا', medium: '10 – 22 جيجا', large: '20 – 40+ جيجا' }
-        : { small: '4 – 8 GB', medium: '10 – 22 GB', large: '20 – 40+ GB' };
-      var saveMap = isArQ
-        ? { small: '749.41 ر.س', medium: '749.41 ر.س', large: '2,549.41 ر.س' }
-        : { small: '$129.41', medium: '$129.41', large: '$549.41' };
-      var gbText = gbMap[qAnswers.size] || gbMap.medium;
-      var saveText = saveMap[qAnswers.size] || saveMap.medium;
-      var perPhoneText = isArQ ? '0.97 ر.س/شهر' : '$0.35/mo';
+    var renderVerdict = function (emitComplete) {
+      var cfg = QUIZ_STORES[activeStore] || QUIZ_STORES.US;
+      var perPhone = cfg.annual / 72;
+      var perPhoneText = fmtQuizMoney(perPhone, cfg) + (isArQ ? '/شهر' : '/mo');
+      var annualText = fmtQuizMoney(cfg.annual, cfg);
+      var lifetimeText = fmtQuizMoney(cfg.lifetime, cfg);
+      var ic50Text = fmtQuizMoney(cfg.ic50, cfg);
+      var ic200Text = fmtQuizMoney(cfg.ic200, cfg);
+      var cloud200Five = cfg.ic200 * 60;
+      var cloud2tbFive = cfg.ic2tb * 60;
+      var save200 = cloud200Five - cfg.lifetime;
+      var save2tb = cloud2tbFive - cfg.lifetime;
 
       var titleEl = document.getElementById('quizVerdictTitle');
       var gbEl = document.getElementById('quizGbVal');
+      var saveLabelEl = document.getElementById('quizSaveLabel');
       var saveEl = document.getElementById('quizSaveVal');
       var perEl = document.getElementById('quizPerPhoneVal');
+      var cloudLabelEl = document.getElementById('quizCloudLabel');
+      var cloudValEl = document.getElementById('quizCloudVal');
+      var cloudBarEl = document.getElementById('quizCloudBar');
+      var cleanLabelEl = document.getElementById('quizCleanLabel');
+      var cleanValEl = document.getElementById('quizCleanVal');
+      var cleanBarEl = document.getElementById('quizCleanBar');
       var listEl = document.getElementById('quizChecklist');
+      var fineEl = document.getElementById('quizFinePrint');
+
+      var gbText;
+      if (qAnswers.size === 'small') {
+        gbText = isArQ ? '10 – 25 جيجا' : '10 – 25 GB';
+        var rangeMo = ic50Text + '–' + ic200Text + (isArQ ? '/شهر' : '/mo');
+        if (titleEl) {
+          titleEl.textContent = isArQ
+            ? ('استعد ' + gbText + ' وتفادَ ترقية ' + LRI_ICLOUD + ' (' + rangeMo + ')')
+            : ('Reclaim ' + gbText + ' & skip ' + rangeMo + ' iCloud+ upgrades');
+        }
+        if (cloudLabelEl) cloudLabelEl.textContent = isArQ ? ('ترقية ' + LRI_ICLOUD + ' الشهرية') : 'iCloud+ 50–200 GB';
+        if (cloudValEl) cloudValEl.textContent = rangeMo;
+        if (cloudBarEl) cloudBarEl.style.width = '100%';
+        if (cleanLabelEl) cleanLabelEl.textContent = isArQ ? (LRI_CS + ' السنوي (6 أجهزة)') : 'CleanSight Annual (6 phones)';
+        if (cleanValEl) cleanValEl.textContent = perPhoneText;
+        if (cleanBarEl) cleanBarEl.style.width = Math.max(16, Math.min(82, Math.round((perPhone / cfg.ic200) * 100))) + '%';
+        if (saveLabelEl) saveLabelEl.textContent = isArQ ? 'الترقية التي تتفاداها' : 'Upgrade avoided';
+        if (saveEl) saveEl.textContent = rangeMo;
+      } else if (qAnswers.size === 'large') {
+        gbText = isArQ ? '25 – 50+ جيجا' : '25 – 50+ GB';
+        var save2tbText = fmtQuizMoney(save2tb, cfg);
+        if (titleEl) {
+          titleEl.textContent = isArQ
+            ? ('استعد ' + gbText + ' ووفّر ' + save2tbText + ' مقارنة بـ 5 سنوات ' + LRI_ICLOUD)
+            : ('Reclaim ' + gbText + ' & save ' + save2tbText + ' vs. 5 years of iCloud+');
+        }
+        if (cloudLabelEl) cloudLabelEl.textContent = isArQ ? (LRI_ICLOUD + ' 2 تيرا (5 سنوات)') : 'iCloud+ 2 TB (5 yrs)';
+        if (cloudValEl) cloudValEl.textContent = fmtQuizMoney(cloud2tbFive, cfg);
+        if (cloudBarEl) cloudBarEl.style.width = '100%';
+        if (cleanLabelEl) cleanLabelEl.textContent = isArQ ? (LRI_CS + ' مدى الحياة') : 'CleanSight Lifetime';
+        if (cleanValEl) cleanValEl.textContent = lifetimeText;
+        if (cleanBarEl) cleanBarEl.style.width = Math.max(12, Math.round((cfg.lifetime / cloud2tbFive) * 100)) + '%';
+        if (saveLabelEl) saveLabelEl.textContent = isArQ ? 'توفير 5 سنوات' : '5-year savings';
+        if (saveEl) saveEl.textContent = save2tbText;
+      } else {
+        gbText = isArQ ? '15 – 30 جيجا' : '15 – 30 GB';
+        var save200Text = fmtQuizMoney(save200, cfg);
+        if (titleEl) {
+          titleEl.textContent = isArQ
+            ? ('استعد ' + gbText + ' ووفّر ' + save200Text + ' مقارنة بـ 5 سنوات ' + LRI_ICLOUD)
+            : ('Reclaim ' + gbText + ' & save ' + save200Text + ' vs. 5 years of iCloud+');
+        }
+        if (cloudLabelEl) cloudLabelEl.textContent = isArQ ? (LRI_ICLOUD + ' 200 جيجا (5 سنوات)') : 'iCloud+ 200 GB (5 yrs)';
+        if (cloudValEl) cloudValEl.textContent = fmtQuizMoney(cloud200Five, cfg);
+        if (cloudBarEl) cloudBarEl.style.width = '100%';
+        if (cleanLabelEl) cleanLabelEl.textContent = isArQ ? (LRI_CS + ' مدى الحياة') : 'CleanSight Lifetime';
+        if (cleanValEl) cleanValEl.textContent = lifetimeText;
+        if (cleanBarEl) cleanBarEl.style.width = Math.max(14, Math.round((cfg.lifetime / cloud200Five) * 100)) + '%';
+        if (saveLabelEl) saveLabelEl.textContent = isArQ ? 'توفير 5 سنوات' : '5-year savings';
+        if (saveEl) saveEl.textContent = save200Text;
+      }
 
       if (gbEl) gbEl.textContent = gbText;
-      if (saveEl) saveEl.textContent = saveText;
       if (perEl) perEl.textContent = perPhoneText;
-      if (titleEl) {
-        titleEl.textContent = isArQ
-          ? ('استعد ' + gbText + ' ووفّر ' + saveText + ' مقارنة بـ 5 سنوات iCloud+')
-          : ('Reclaim ' + gbText + ' & save ' + saveText + ' vs. 5 years of iCloud+');
-      }
       if (listEl) {
         var bullets = isArQ
           ? [
               qAnswers.pain === 'security'
-                ? 'تفعيل فلتر رسائل الاحتيال العربية دون إنترنت + حاجب إعلانات Safari (5,000+ قاعدة) + خزنة Face ID.'
-                : 'تنظيف الصور المكررة والضبابية وضغط فيديوهات 4K محليًا بصيغة HEVC دون رفعها للسحابة.',
-              'تغطية حتى 6 أجهزة iPhone لعائلتك بخطة واحدة عبر المشاركة العائلية (أقل من ريال شهريًا لكل جهاز).',
-              'يعمل 100% على جهازك حتى في وضع الطيران — دون اشتراكات أسبوعية مخفية.'
+                ? 'فلتر رسائل الاحتيال دون إنترنت + حاجب إعلانات Safari + خزنة Face ID للبطاقات والهويات.'
+                : 'تنظيف المكررة والضبابية وضغط فيديوهات 4K محليًا على جهازك دون رفع أي صورة.',
+              'خطة واحدة تغطي حتى 6 أجهزة عائلية (' + annualText + '/سنة = ' + perPhoneText + ' لكل جهاز) أو ' + lifetimeText + ' مدى الحياة.'
             ]
           : [
               qAnswers.pain === 'security'
-                ? 'Activate offline SMS Scam Filter + 5,000+ rule Safari Ad & Cookie Blocker + zero-iCloud Face ID Vault.'
-                : 'Clean duplicate/blurry shots & shrink oversized 4K videos locally with hardware HEVC.',
-              'Covers up to 6 family iPhones on one Apple Family Sharing plan ($0.35/mo per phone Year 1).',
-              'Zero $9.99/week traps — core cleanup and protection work even in Airplane Mode.'
+                ? 'Offline SMS Scam Filter + 5,000+ rule Safari Blocker + zero-iCloud Face ID Vault.'
+                : 'Clean duplicates, blurry shots & shrink 4K videos on-device with zero cloud uploads.',
+              'One plan covers 6 family iPhones (' + annualText + '/yr = ' + perPhoneText + ' per phone) or ' + lifetimeText + ' Lifetime once.'
             ];
         listEl.innerHTML = bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('');
       }
-      trackEvent('web_tool_used', {
-        tool_name: 'web2app_quiz',
-        action: 'complete',
-        result_class: qAnswers.pain + '_' + qAnswers.size
-      });
+      if (fineEl) {
+        fineEl.textContent = isArQ
+          ? ('الفحص مجاني. السنوي ' + annualText + '/سنة (' + perPhoneText + ' لكل جهاز لـ 6 أجهزة، تجربة 7 أيام) أو مدى الحياة ' + lifetimeText + ' مرة واحدة. صورك لا تغادر جهازك.')
+          : ('Scanning is free. Annual Pro is ' + annualText + '/yr (' + perPhoneText + ' per phone for 6 iPhones, 7-day trial) or Lifetime ' + lifetimeText + ' once. Photos never leave your iPhone.');
+      }
+      syncCurrencyPills();
+      if (emitComplete) {
+        trackEvent('web_tool_used', {
+          tool_name: 'web2app_quiz',
+          action: 'complete',
+          result_class: qAnswers.pain + '_' + qAnswers.size
+        });
+      }
+    };
+
+    var runCalcTransition = function () {
+      if (calcTimer) window.clearTimeout(calcTimer);
+      showStep('calc');
+      var fill = document.getElementById('quizCalcFill');
+      if (fill) {
+        fill.style.transition = 'none';
+        fill.style.width = '0%';
+        void fill.offsetWidth;
+        fill.style.transition = reduce ? 'none' : 'width .42s ease-out';
+        fill.style.width = '100%';
+      }
+      calcTimer = window.setTimeout(function () {
+        calcTimer = null;
+        renderVerdict(true);
+        showStep('3');
+      }, 450);
     };
 
     quizApp.querySelectorAll('.quiz-opt').forEach(function (btn) {
@@ -1032,19 +1196,72 @@
         var q = btn.getAttribute('data-q');
         var v = btn.getAttribute('data-val');
         if (q && v) qAnswers[q] = v;
-        if (currentStep === 1) {
+        if (currentStep === '1') {
           trackEvent('web_tool_used', { tool_name: 'web2app_quiz', action: 'step1_' + v });
-          showStep(2);
-        } else if (currentStep === 2) {
-          renderVerdict();
-          showStep(3);
+          showStep('2');
+        } else if (currentStep === '2') {
+          runCalcTransition();
         }
       });
     });
     quizApp.querySelectorAll('.quiz-back').forEach(function (b) {
-      b.addEventListener('click', function () { showStep(Math.max(1, currentStep - 1)); });
+      b.addEventListener('click', function () {
+        if (calcTimer) { window.clearTimeout(calcTimer); calcTimer = null; }
+        showStep('1');
+      });
     });
+    quizApp.querySelectorAll('.quiz-curr-pill').forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        var nextStore = pill.getAttribute('data-store');
+        if (!nextStore || !QUIZ_STORES[nextStore] || nextStore === activeStore) return;
+        activeStore = nextStore;
+        renderVerdict(false);
+        trackEvent('web_tool_used', { tool_name: 'web2app_quiz', action: 'currency_' + nextStore.toLowerCase() });
+      });
+    });
+    var copyBtn = document.getElementById('quizCopyCodeBtn');
+    if (copyBtn) {
+      var copyResetTimer = null;
+      copyBtn.addEventListener('click', function () {
+        var codeText = 'DEALS2027';
+        var markCopied = function () {
+          copyBtn.textContent = isArQ ? 'تم النسخ' : 'Copied';
+          copyBtn.classList.add('is-copied');
+          if (copyResetTimer) window.clearTimeout(copyResetTimer);
+          copyResetTimer = window.setTimeout(function () {
+            copyBtn.textContent = isArQ ? 'نسخ' : 'Copy';
+            copyBtn.classList.remove('is-copied');
+          }, 2000);
+        };
+        var fallbackCopy = function () {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = codeText;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          } catch (_) {}
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(codeText).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        markCopied();
+        trackEvent('web_tool_used', { tool_name: 'web2app_quiz', action: 'copy_deals2027' });
+      });
+    }
     var restartBtn = document.getElementById('quizRestartBtn');
-    if (restartBtn) restartBtn.addEventListener('click', function () { showStep(1); });
+    if (restartBtn) {
+      restartBtn.addEventListener('click', function () {
+        if (calcTimer) { window.clearTimeout(calcTimer); calcTimer = null; }
+        showStep('1');
+      });
+    }
+    syncCurrencyPills();
   }
 })();
