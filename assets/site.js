@@ -7,6 +7,7 @@
   var gaId = document.documentElement.getAttribute('data-ga-id') || '';
   var metaPixelId = document.documentElement.getAttribute('data-meta-pixel-id') || '';
   var metaCapiUrl = document.documentElement.getAttribute('data-meta-capi-url') || '';
+  var redditPixelId = document.documentElement.getAttribute('data-reddit-pixel-id') || '';
   var CONSENT_KEY = 'cs_analytics_consent_v1';
   var UTM_KEY = 'cs_utm_v1';
   var EEA_TZ = {
@@ -91,6 +92,7 @@
   var analyticsActive = false;
   var gtagLoaded = false;
   var fbqLoaded = false;
+  var rdtLoaded = false;
 
   window.dataLayer = window.dataLayer || [];
   if (typeof window.gtag !== 'function') {
@@ -176,8 +178,37 @@
       fireMetaEvent('ViewContent', { content_name: 'web2app_quiz', content_category: 'storage_diagnostic' }, 'vc');
     }
   };
+  var fireRedditEvent = function (eventName, prefix) {
+    if (!redditPixelId || typeof window.rdt !== 'function') return;
+    try {
+      window.rdt('track', eventName, { conversionId: makeEventId(prefix || 'rev') });
+    } catch (_) {}
+  };
+  var loadRedditPixel = function () {
+    if (rdtLoaded || !redditPixelId) return;
+    rdtLoaded = true;
+    var booted = window.__csRdtBoot && window.__csRdtBoot.pixelId === redditPixelId;
+    if (!booted) {
+      if (typeof window.rdt !== 'function') {
+        var q = window.rdt = function () { q.sendEvent ? q.sendEvent.apply(q, arguments) : q.callQueue.push(arguments); };
+        q.callQueue = [];
+      }
+      if (!document.querySelector('script[src*="redditstatic.com/ads/pixel.js"]')) {
+        var rs = document.createElement('script');
+        rs.async = true;
+        rs.src = 'https://www.redditstatic.com/ads/pixel.js?pixel_id=' + encodeURIComponent(redditPixelId);
+        document.head.appendChild(rs);
+      }
+      try { window.rdt('init', redditPixelId); } catch (_) {}
+      fireRedditEvent('PageVisit', 'rpv');
+    }
+    var pth = window.location.pathname || '/';
+    if (pth.indexOf('/quiz') !== -1) {
+      fireRedditEvent('ViewContent', 'rvc');
+    }
+  };
   var enableAnalytics = function (isUpdate) {
-    if (!gaId && !metaPixelId) return;
+    if (!gaId && !metaPixelId && !redditPixelId) return;
     if (gaId) {
       if (isUpdate) {
         window.gtag('consent', 'update', {
@@ -207,6 +238,7 @@
         loadGtagScript();
       }
       loadMetaPixel();
+      loadRedditPixel();
     }
   };
   var trackEvent = function (name, params) {
@@ -234,6 +266,18 @@
           if (!safeStore(window.sessionStorage, 'get', 'cs_meta_lead_fired_v1')) {
             safeStore(window.sessionStorage, 'set', 'cs_meta_lead_fired_v1', '1');
             fireMetaEvent('Lead', { content_name: payload.track_id || payload.cta_target, content_category: payload.cta_target }, 'ld');
+          }
+        }
+      } catch (_) {}
+    }
+    if (redditPixelId && typeof window.rdt === 'function') {
+      try {
+        if (name === 'web_tool_used' && payload.tool_name === 'web2app_quiz' && payload.action === 'complete') {
+          fireRedditEvent('ViewContent', 'rvc');
+        } else if (name === 'web_cta_click' && (payload.cta_target === 'app_store' || payload.cta_target === 'offer_code')) {
+          if (!safeStore(window.sessionStorage, 'get', 'cs_rdt_lead_fired_v1')) {
+            safeStore(window.sessionStorage, 'set', 'cs_rdt_lead_fired_v1', '1');
+            fireRedditEvent('Lead', 'rld');
           }
         }
       } catch (_) {}
@@ -284,7 +328,7 @@
       showConsentBar();
     },
     state: function () {
-      return { gaId: gaId, metaPixelId: metaPixelId, needsConsent: needsConsent, savedConsent: safeStore(window.localStorage, 'get', CONSENT_KEY), analyticsActive: analyticsActive };
+      return { gaId: gaId, metaPixelId: metaPixelId, redditPixelId: redditPixelId, needsConsent: needsConsent, savedConsent: safeStore(window.localStorage, 'get', CONSENT_KEY), analyticsActive: analyticsActive };
     }
   };
 
