@@ -44,9 +44,9 @@
       var prev = safeStore(window.sessionStorage, 'get', UTM_KEY);
       if (prev) attr = JSON.parse(prev) || {};
       var sp = new URLSearchParams(window.location.search);
-      ['utm_source','utm_medium','utm_campaign','utm_content','gclid','fbclid'].forEach(function (k) {
+      ['utm_source','utm_medium','utm_campaign','utm_content','gclid','fbclid','rdt_cid'].forEach(function (k) {
         var val = sp.get(k);
-        if (val) attr[k] = val.slice(0, 64);
+        if (val) attr[k] = val.slice(0, (k === 'fbclid' || k === 'gclid' || k === 'rdt_cid') ? 200 : 64);
       });
       if (Object.keys(attr).length) safeStore(window.sessionStorage, 'set', UTM_KEY, JSON.stringify(attr));
     } catch (_) {}
@@ -114,8 +114,18 @@
   };
   var getMetaIds = function () {
     var fbc = readCookie('_fbc');
-    if (!fbc && pageAttr.fbclid) fbc = 'fb.1.' + Date.now() + '.' + pageAttr.fbclid;
+    if (pageAttr.fbclid) {
+      var candidate = 'fb.1.' + Date.now() + '.' + String(pageAttr.fbclid).slice(0, 180);
+      if (!fbc || fbc.indexOf(String(pageAttr.fbclid).slice(0, 40)) === -1) {
+        fbc = candidate;
+        try { document.cookie = '_fbc=' + encodeURIComponent(fbc) + ';path=/;max-age=7776000;SameSite=Lax'; } catch (_) {}
+      }
+    }
     var fbp = readCookie('_fbp');
+    if (!fbp) {
+      fbp = 'fb.1.' + Date.now() + '.' + Math.floor(1e9 + Math.random() * 9e9);
+      try { document.cookie = '_fbp=' + encodeURIComponent(fbp) + ';path=/;max-age=7776000;SameSite=Lax'; } catch (_) {}
+    }
     return { fbc: fbc, fbp: fbp };
   };
   var makeEventId = function (prefix) {
@@ -607,9 +617,9 @@
     var savingsEl = document.getElementById('icSavings');
     var isArCalc = document.documentElement.lang === 'ar';
     var prices = {
-      USD: { sym: '$', after: false, '200gb': 2.99, '2tb': 9.99, lifetime: 49.99 },
+      USD: { sym: '$', after: false, '200gb': 2.99, '2tb': 9.99, lifetime: 69.99 },
       SAR: { sym: ' SAR', after: true, '200gb': 14.99, '2tb': 44.99, lifetime: 149.99 },
-      AED: { sym: ' AED', after: true, '200gb': 14.99, '2tb': 44.99, lifetime: 149.99 }
+      AED: { sym: ' AED', after: true, '200gb': 14.99, '2tb': 44.99, lifetime: 249.99 }
     };
     var fmtMoney = function (n, cfg) {
       var s = n.toFixed(2);
@@ -619,7 +629,7 @@
     var icShareXBtn = document.getElementById('icShareXBtn');
     var icShareStatus = document.getElementById('icShareStatus');
     var icDynamicCta = document.getElementById('icDynamicCta');
-    var currentIc = { cfg: prices.USD, monthly: 2.99, yrs: 5, months: 60, cloudTotal: 179.4, diff: 129.41, tierLabel: 'iCloud+ 200 GB' };
+    var currentIc = { cfg: prices.USD, monthly: 2.99, yrs: 5, months: 60, cloudTotal: 179.4, diff: 109.41, tierLabel: 'iCloud+ 200 GB' };
 
     var recalcIc = function () {
       var cfg = prices[curEl.value] || prices.USD;
