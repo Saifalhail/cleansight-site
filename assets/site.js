@@ -281,7 +281,7 @@
     if (gaId) {
       try { window.gtag('event', name, payload); } catch (_) {}
     }
-    if (metaPixelId && typeof window.fbq === 'function') {
+    if (metaPixelId) {
       try {
         if (name === 'web_tool_used' && payload.tool_name === 'web2app_quiz' && payload.action === 'complete') {
           fireMetaEvent('ViewContent', { content_name: 'web2app_quiz_complete', content_category: 'quiz' }, 'vc');
@@ -381,7 +381,7 @@
       });
       var isSameTab = (target.getAttribute('target') || '').toLowerCase() !== '_blank';
       var isPrimaryClick = (ev.button === 0 || ev.button === undefined) && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey;
-      if (!ev.defaultPrevented && isSameTab && isPrimaryClick && analyticsActive && ((redditPixelId && typeof window.rdt === 'function') || isWebCheckout)) {
+      if (!ev.defaultPrevented && isSameTab && isPrimaryClick && analyticsActive && ((metaPixelId && typeof window.fbq === 'function') || (redditPixelId && typeof window.rdt === 'function') || isWebCheckout)) {
         ev.preventDefault();
         var destUrl = target.href || href;
         window.setTimeout(function () {
@@ -392,10 +392,13 @@
       trackId &&
       !target.classList.contains('sample-chip') &&
       !target.classList.contains('quiz-curr-pill') &&
+      !target.classList.contains('rescue-tab') &&
+      !target.classList.contains('panic-pill') &&
       trackId !== 'scam_check_submit' &&
       trackId !== 'icloud_receipt_png' &&
       trackId !== 'icloud_share_x' &&
-      trackId !== 'quiz_copy_deals2027'
+      trackId !== 'quiz_copy_deals2027' &&
+      trackId !== 'rescue_copy_deals2027'
     ) {
       trackEvent('web_cta_click', {
         track_id: trackId,
