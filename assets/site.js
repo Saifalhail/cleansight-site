@@ -195,8 +195,8 @@
       fireMetaEvent('PageView', null, 'pv');
     }
     var pth = window.location.pathname || '/';
-    if (pth.indexOf('/quiz') !== -1) {
-      fireMetaEvent('ViewContent', { content_name: 'web2app_quiz', content_category: 'storage_diagnostic' }, 'vc');
+    if (pth.indexOf('/quiz') !== -1 || pth.indexOf('/rescue') !== -1) {
+      fireMetaEvent('ViewContent', { content_name: pth.indexOf('/rescue') !== -1 ? 'web2app_rescue' : 'web2app_quiz', content_category: 'storage_diagnostic' }, 'vc');
     }
   };
   var fireRedditEvent = function (eventName, prefix) {
@@ -224,7 +224,7 @@
       fireRedditEvent('PageVisit', 'rpv');
     }
     var pth = window.location.pathname || '/';
-    if (pth.indexOf('/quiz') !== -1) {
+    if (pth.indexOf('/quiz') !== -1 || pth.indexOf('/rescue') !== -1) {
       fireRedditEvent('ViewContent', 'rvc');
     }
   };
@@ -1320,5 +1320,191 @@
       });
     }
     syncCurrencyPills();
+  }
+
+  // Interactive 1-Screen Storage Rescue Funnel (/rescue/ & /ar/rescue/, zero PII, Gulf-first + Tier-1).
+  var rescueApp = document.getElementById('rescueApp');
+  if (rescueApp) {
+    var isArR = rescueApp.getAttribute('data-lang') === 'ar' || document.documentElement.lang === 'ar';
+    var R_STORES = {
+      AE: { enSym: 'AED ', arSym: ' د.إ', arAfter: true, annual: 129.99, lifetime: 249.99 },
+      QA: { enSym: 'QAR ', arSym: ' ر.ق', arAfter: true, annual: 129.99, lifetime: 249.99 },
+      KW: { enSym: '$', arSym: '$', arAfter: false, annual: 34.99, lifetime: 69.99 },
+      US: { enSym: '$', arSym: '$', arAfter: false, annual: 39.99, lifetime: 69.99 },
+      UK: { enSym: '£', arSym: '£', arAfter: false, annual: 29.99, lifetime: 69.99 },
+      CA: { enSym: 'CA$', arSym: 'CA$', arAfter: false, annual: 49.99, lifetime: 99.99 },
+      AU: { enSym: 'A$', arSym: 'A$', arAfter: false, annual: 59.99, lifetime: 109.99 },
+      NZ: { enSym: 'NZ$', arSym: 'NZ$', arAfter: false, annual: 64.99, lifetime: 119.99 },
+      SA: { enSym: 'SAR ', arSym: ' ر.س', arAfter: true, annual: 99.99, lifetime: 149.99 }
+    };
+    var R_HOGS = isArR ? {
+      dupes: { keepT: 'اللقطة الأوضح تلقائيًا', keepS: 'تحليل 100% على جهازك', remT: '4–8 نسخ مكررة', remS: 'تبقى 30 يومًا بالمحذوفة مؤخرًا', gb: '14 – 28 جيجا', pct: 74 },
+      videos: { keepT: 'نفس الذكريات بجودة HEVC', keepS: 'معاينة قبل/بعد الضغط', remT: 'تقليص حجم فيديوهات 4K', remS: 'توفير حتى 55% من حجم الفيديو', gb: '18 – 42 جيجا', pct: 88 },
+      whatsapp: { keepT: 'المحادثات والصور المهمة', keepS: 'إبقاء الإيصالات في ألبوم خاص', remT: 'لقطات مكررة ووسائط قديمة', remS: 'مع فحص البطاقات والهويات محليًا', gb: '10 – 22 جيجا', pct: 64 }
+    } : {
+      dupes: { keepT: 'Sharpest Original', keepS: 'Auto-picked on-device', remT: '4–8 Extra Shots', remS: '30-day Recently Deleted', gb: '14 – 28 GB', pct: 74 },
+      videos: { keepT: 'Crisp HEVC Video', keepS: 'Original vs. Compressed preview', remT: 'Heavy 4K Raw Copies', remS: 'Shrinks large videos up to 55%', gb: '18 – 42 GB', pct: 88 },
+      whatsapp: { keepT: 'Saved Chats & Receipts', keepS: 'Auto-files receipts & tickets', remT: 'Old Memes & OTP Captures', remS: 'Plus local ID/card Privacy Scan', gb: '10 – 22 GB', pct: 64 }
+    };
+    var detectRescueStore = function () {
+      try {
+        var tz = (Intl && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : '';
+        if (tz === 'Asia/Dubai') return 'AE';
+        if (tz === 'Asia/Qatar') return 'QA';
+        if (tz === 'Asia/Kuwait') return 'KW';
+        if (tz === 'Asia/Riyadh') return 'SA';
+        if (tz.indexOf('Australia/') === 0) return 'AU';
+        if (tz.indexOf('Canada/') === 0 || /Toronto|Vancouver|Edmonton|Montreal|Winnipeg|Halifax/.test(tz)) return 'CA';
+        if (tz === 'Pacific/Auckland') return 'NZ';
+        if (tz === 'Europe/London') return 'UK';
+      } catch (_) {}
+      return isArR ? 'AE' : 'US';
+    };
+    var rStore = detectRescueStore();
+    var rHog = 'dupes';
+    var R_WEB_CHECKOUT_DEFAULT = false;
+    var R_WEB_CHECKOUT_URL = 'https://pay.rev.cat/rjczhqvtbcxdxecw/';
+    var isRWebCheckout = function () {
+      try {
+        var sp = new URLSearchParams(window.location.search || '');
+        if (sp.get('checkout') === 'web') return true;
+        if (sp.get('checkout') === 'app') return false;
+      } catch (_) {}
+      return R_WEB_CHECKOUT_DEFAULT;
+    };
+    var fmtRMoney = function (n, cfg) {
+      var num = Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (isArR && cfg.arAfter) return num + cfg.arSym;
+      if (isArR) return '\u2066' + cfg.arSym + num + '\u2069';
+      return cfg.enSym + num;
+    };
+    var rCta = document.getElementById('rescueStoreCta');
+    var rDefaultHref = rCta ? (rCta.getAttribute('href') || 'https://apps.apple.com/app/id6814124358') : 'https://apps.apple.com/app/id6814124358';
+    var syncRescueCheckout = function () {
+      if (!isRWebCheckout() || !rCta) return;
+      var cur = rCta.getAttribute('href') || rDefaultHref;
+      if (cur.indexOf('apps.apple.com') !== -1) rDefaultHref = cur;
+      try {
+        var u = new URL(R_WEB_CHECKOUT_URL);
+        var ids = getMetaIds();
+        if (ids.fbc) u.searchParams.set('fbc', ids.fbc);
+        if (ids.fbp) u.searchParams.set('fbp', ids.fbp);
+        if (pageAttr.utm_source) u.searchParams.set('utm_source', pageAttr.utm_source);
+        if (pageAttr.utm_campaign) u.searchParams.set('utm_campaign', pageAttr.utm_campaign);
+        if (pageAttr.utm_content) u.searchParams.set('utm_content', pageAttr.utm_content);
+        if (pageAttr.gclid) u.searchParams.set('gclid', pageAttr.gclid);
+        u.searchParams.set('lang', isArR ? 'ar' : 'en');
+        u.searchParams.set('funnel', 'rescue_' + rHog);
+        rCta.setAttribute('href', u.toString());
+      } catch (_) {
+        rCta.setAttribute('href', R_WEB_CHECKOUT_URL);
+      }
+      rCta.setAttribute('data-track', 'rescue_web_checkout');
+      rCta.textContent = isArR ? 'تفعيل سريع عبر Apple Pay' : 'Unlock Pro with Apple Pay';
+      var chip = document.getElementById('rescueCodeChip');
+      if (chip && !chip.getAttribute('data-web-swapped')) {
+        chip.setAttribute('data-web-swapped', '1');
+        var lbl = isArR ? 'أو ابدأ بالفحص المجاني أولاً:' : 'Or start with a free scan:';
+        var lnk = isArR ? 'تحميل من App Store' : 'Download on App Store';
+        chip.innerHTML = '<span class="quiz-code-text">' + lbl + '</span><a class="quiz-copy-btn" data-track="rescue_appstore_fallback" href="' + rDefaultHref + '">' + lnk + '</a>';
+      }
+    };
+    var renderRescue = function () {
+      var h = R_HOGS[rHog] || R_HOGS.dupes;
+      var cfg = R_STORES[rStore] || R_STORES.US;
+      var perPhone = fmtRMoney(cfg.annual / 72, cfg) + (isArR ? '/شهر' : '/mo');
+      var kt = document.getElementById('rescueKeepTitle');
+      var ks = document.getElementById('rescueKeepSub');
+      var rt = document.getElementById('rescueRemTitle');
+      var rs = document.getElementById('rescueRemSub');
+      var gb = document.getElementById('rescueGbOut');
+      var bar = document.getElementById('rescueBarFill');
+      var pp = document.getElementById('rescuePerPhone');
+      if (kt) kt.textContent = h.keepT;
+      if (ks) ks.textContent = h.keepS;
+      if (rt) rt.textContent = h.remT;
+      if (rs) rs.textContent = h.remS;
+      if (gb) gb.textContent = h.gb;
+      if (bar) bar.style.width = h.pct + '%';
+      if (pp) pp.textContent = perPhone;
+      rescueApp.querySelectorAll('.rescue-tab').forEach(function (b) {
+        var on = b.getAttribute('data-hog') === rHog;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      rescueApp.querySelectorAll('.quiz-curr-pill').forEach(function (p) {
+        var on = p.getAttribute('data-store') === rStore;
+        p.classList.toggle('is-active', on);
+        p.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      syncRescueCheckout();
+    };
+    rescueApp.querySelectorAll('.rescue-tab').forEach(function (b) {
+      b.addEventListener('click', function () {
+        rHog = b.getAttribute('data-hog') || 'dupes';
+        renderRescue();
+        trackEvent('web_tool_used', { tool_name: 'web2app_rescue', action: 'hog_' + rHog });
+      });
+    });
+    rescueApp.querySelectorAll('.quiz-curr-pill').forEach(function (p) {
+      p.addEventListener('click', function () {
+        var s = p.getAttribute('data-store');
+        if (!s || !R_STORES[s]) return;
+        rStore = s;
+        renderRescue();
+        trackEvent('web_tool_used', { tool_name: 'web2app_rescue', action: 'currency_' + s.toLowerCase() });
+      });
+    });
+    var rCopy = document.getElementById('rescueCopyBtn');
+    if (rCopy) {
+      rCopy.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('DEALS2027').catch(function () {});
+        rCopy.textContent = isArR ? 'تم النسخ' : 'Copied';
+        rCopy.classList.add('is-copied');
+        window.setTimeout(function () {
+          rCopy.textContent = isArR ? 'نسخ' : 'Copy';
+          rCopy.classList.remove('is-copied');
+        }, 2000);
+        trackEvent('web_tool_used', { tool_name: 'web2app_rescue', action: 'copy_deals2027' });
+      });
+    }
+    renderRescue();
+  }
+
+  // Interactive 5-Second Storage Waste Calculator inside Panic Storage SEO Guides.
+  var panicCalc = document.getElementById('panicCalc');
+  if (panicCalc) {
+    var isArP = panicCalc.getAttribute('data-lang') === 'ar' || document.documentElement.lang === 'ar';
+    var pState = { photos: '12k', vid: 'med' };
+    var pPhotoMap = { '5k': [3, 6], '12k': [7, 12], '25k': [14, 26] };
+    var pVidMap = { low: [4, 8], med: [11, 20], high: [22, 42] };
+    var renderPanic = function () {
+      var pr = pPhotoMap[pState.photos] || [7, 12];
+      var vr = pVidMap[pState.vid] || [11, 20];
+      var unit = isArP ? ' جيجا' : ' GB';
+      var tot = document.getElementById('panicTotalGb');
+      var pg = document.getElementById('panicPhotoGb');
+      var vg = document.getElementById('panicVidGb');
+      if (tot) tot.textContent = (pr[0] + vr[0]) + ' – ' + (pr[1] + vr[1]) + unit;
+      if (pg) pg.textContent = pr[0] + ' – ' + pr[1] + unit;
+      if (vg) vg.textContent = vr[0] + ' – ' + vr[1] + unit;
+      panicCalc.querySelectorAll('.panic-pill').forEach(function (b) {
+        var k = b.getAttribute('data-p');
+        var v = b.getAttribute('data-v');
+        b.classList.toggle('is-active', pState[k] === v);
+      });
+    };
+    panicCalc.querySelectorAll('.panic-pill').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-p');
+        var v = b.getAttribute('data-v');
+        if (k && v) {
+          pState[k] = v;
+          renderPanic();
+          trackEvent('web_tool_used', { tool_name: 'panic_storage_calc', action: k + '_' + v });
+        }
+      });
+    });
+    renderPanic();
   }
 })();
