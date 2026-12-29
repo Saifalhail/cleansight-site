@@ -285,6 +285,11 @@
       try {
         if (name === 'web_tool_used' && payload.tool_name === 'web2app_quiz' && payload.action === 'complete') {
           fireMetaEvent('ViewContent', { content_name: 'web2app_quiz_complete', content_category: 'quiz' }, 'vc');
+        } else if (name === 'web_cta_click' && payload.cta_target === 'web_checkout') {
+          if (!safeStore(window.sessionStorage, 'get', 'cs_meta_ic_fired_v1')) {
+            safeStore(window.sessionStorage, 'set', 'cs_meta_ic_fired_v1', '1');
+            fireMetaEvent('InitiateCheckout', { content_name: 'rc_web_billing', content_category: 'web_checkout', value: 24.99, currency: 'USD' }, 'ic');
+          }
         } else if (name === 'web_cta_click' && (payload.cta_target === 'app_store' || payload.cta_target === 'offer_code')) {
           if (!safeStore(window.sessionStorage, 'get', 'cs_meta_lead_fired_v1')) {
             safeStore(window.sessionStorage, 'set', 'cs_meta_lead_fired_v1', '1');
@@ -297,7 +302,7 @@
       try {
         if (name === 'web_tool_used' && payload.tool_name === 'web2app_quiz' && payload.action === 'complete') {
           fireRedditEvent('ViewContent', 'rvc');
-        } else if (name === 'web_cta_click' && (payload.cta_target === 'app_store' || payload.cta_target === 'offer_code')) {
+        } else if (name === 'web_cta_click' && (payload.cta_target === 'app_store' || payload.cta_target === 'offer_code' || payload.cta_target === 'web_checkout')) {
           if (!safeStore(window.sessionStorage, 'get', 'cs_rdt_lead_fired_v1')) {
             safeStore(window.sessionStorage, 'set', 'cs_rdt_lead_fired_v1', '1');
             fireRedditEvent('Lead', 'rld');
@@ -367,15 +372,16 @@
     }
     var href = target.tagName === 'A' ? (target.getAttribute('href') || '') : '';
     var trackId = target.getAttribute('data-track') || target.id || '';
-    if (href.indexOf('apps.apple.com') !== -1) {
-      var isOffer = href.indexOf('/redeem') !== -1;
+    if (href.indexOf('apps.apple.com') !== -1 || href.indexOf('pay.rev.cat') !== -1) {
+      var isWebCheckout = href.indexOf('pay.rev.cat') !== -1;
+      var isOffer = !isWebCheckout && href.indexOf('/redeem') !== -1;
       trackEvent('web_cta_click', {
-        track_id: trackId || (isOffer ? 'offer_code_link' : 'app_store_link'),
-        cta_target: isOffer ? 'offer_code' : 'app_store'
+        track_id: trackId || (isWebCheckout ? 'quiz_web_checkout' : (isOffer ? 'offer_code_link' : 'app_store_link')),
+        cta_target: isWebCheckout ? 'web_checkout' : (isOffer ? 'offer_code' : 'app_store')
       });
       var isSameTab = (target.getAttribute('target') || '').toLowerCase() !== '_blank';
       var isPrimaryClick = (ev.button === 0 || ev.button === undefined) && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey;
-      if (!ev.defaultPrevented && isSameTab && isPrimaryClick && analyticsActive && redditPixelId && typeof window.rdt === 'function') {
+      if (!ev.defaultPrevented && isSameTab && isPrimaryClick && analyticsActive && ((redditPixelId && typeof window.rdt === 'function') || isWebCheckout)) {
         ev.preventDefault();
         var destUrl = target.href || href;
         window.setTimeout(function () {
@@ -991,6 +997,56 @@
     var qAnswers = { pain: 'storage', size: 'medium' };
     var currentStep = '1';
     var calcTimer = null;
+    // Flip WEB_CHECKOUT_DEFAULT to true once v1.2.1 (rc-8ee12fb54e redemption) is live on App Store.
+    // Previewable immediately with ?checkout=web for end-to-end Apple Pay & CAPI verification.
+    var WEB_CHECKOUT_DEFAULT = false;
+    var WEB_CHECKOUT_URL = 'https://pay.rev.cat/rjczhqvtbcxdxecw/';
+    var isWebCheckoutMode = function () {
+      try {
+        var sp = new URLSearchParams(window.location.search || '');
+        if (sp.get('checkout') === 'web') return true;
+        if (sp.get('checkout') === 'app') return false;
+      } catch (_) {}
+      return WEB_CHECKOUT_DEFAULT;
+    };
+    var buildWebCheckoutUrl = function () {
+      try {
+        var u = new URL(WEB_CHECKOUT_URL);
+        var ids = getMetaIds();
+        if (ids.fbc) u.searchParams.set('fbc', ids.fbc);
+        if (ids.fbp) u.searchParams.set('fbp', ids.fbp);
+        if (pageAttr.utm_source) u.searchParams.set('utm_source', pageAttr.utm_source);
+        if (pageAttr.utm_campaign) u.searchParams.set('utm_campaign', pageAttr.utm_campaign);
+        if (pageAttr.utm_content) u.searchParams.set('utm_content', pageAttr.utm_content);
+        if (pageAttr.gclid) u.searchParams.set('gclid', pageAttr.gclid);
+        u.searchParams.set('lang', isArQ ? 'ar' : 'en');
+        u.searchParams.set('pain', qAnswers.pain);
+        u.searchParams.set('size', qAnswers.size);
+        return u.toString();
+      } catch (_) {
+        return WEB_CHECKOUT_URL;
+      }
+    };
+    var storeCtaEl = document.getElementById('quizStoreCta');
+    var defaultAppStoreHref = storeCtaEl ? (storeCtaEl.getAttribute('href') || 'https://apps.apple.com/app/id6814124358') : 'https://apps.apple.com/app/id6814124358';
+    var syncCheckoutMode = function () {
+      if (!isWebCheckoutMode() || !storeCtaEl) return;
+      var currentAppHref = storeCtaEl.getAttribute('href') || defaultAppStoreHref;
+      if (currentAppHref.indexOf('apps.apple.com') !== -1) defaultAppStoreHref = currentAppHref;
+      storeCtaEl.setAttribute('href', buildWebCheckoutUrl());
+      storeCtaEl.setAttribute('data-track', 'quiz_web_checkout');
+      storeCtaEl.textContent = isArQ ? 'تفعيل سريع عبر Apple Pay' : 'Unlock Pro with Apple Pay';
+      var chipEl = document.getElementById('quizCodeChip');
+      if (chipEl && !chipEl.getAttribute('data-web-swapped')) {
+        chipEl.setAttribute('data-web-swapped', '1');
+        var label = isArQ ? 'أو جرّب الفحص المجاني أولاً:' : 'Or start with a free scan:';
+        var linkText = isArQ ? 'تحميل من App Store' : 'Download on App Store';
+        chipEl.innerHTML = '<span class="quiz-code-text">' + label + '</span><a class="quiz-copy-btn" id="quizAppStoreFallback" data-track="quiz_appstore_fallback" href="' + defaultAppStoreHref + '">' + linkText + '</a>';
+      } else {
+        var fb = document.getElementById('quizAppStoreFallback');
+        if (fb && defaultAppStoreHref) fb.setAttribute('href', defaultAppStoreHref);
+      }
+    };
 
     // Live Dec 28 App Store Connect storefront prices + official Apple iCloud+ monthly tiers.
     var QUIZ_STORES = {
@@ -1164,6 +1220,7 @@
           : ('Scanning is free. Annual Pro is ' + annualText + '/yr (' + perPhoneText + ' per phone for 6 iPhones, 7-day trial) or Lifetime ' + lifetimeText + ' once. Photos never leave your iPhone.');
       }
       syncCurrencyPills();
+      syncCheckoutMode();
       if (emitComplete) {
         trackEvent('web_tool_used', {
           tool_name: 'web2app_quiz',
