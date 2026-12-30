@@ -46,7 +46,7 @@
       var sp = new URLSearchParams(window.location.search);
       ['utm_source','utm_medium','utm_campaign','utm_content','gclid','fbclid','rdt_cid'].forEach(function (k) {
         var val = sp.get(k);
-        if (val) attr[k] = val.slice(0, (k === 'fbclid' || k === 'gclid' || k === 'rdt_cid') ? 200 : 64);
+        if (val) attr[k] = val.slice(0, k === 'fbclid' ? 500 : ((k === 'gclid' || k === 'rdt_cid') ? 200 : 64));
       });
       if (Object.keys(attr).length) safeStore(window.sessionStorage, 'set', UTM_KEY, JSON.stringify(attr));
     } catch (_) {}
@@ -67,12 +67,33 @@
   // Propagate external utm_source / utm_campaign / utm_content into Apple App Analytics ct= links
   // so web->App Store installs split cleanly per campaign & individual ad creative (<= 40 chars).
   var cleanSlug = function (val, maxLen) {
-    return String(val || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, maxLen || 24);
+    return String(val || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, maxLen || 24).replace(/_+$/g, '');
+  };
+  var fitContSlug = function (val, maxLen) {
+    var lim = maxLen || 23;
+    var norm = String(val || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    if (!norm || norm.length <= lim) return norm;
+    var parts = norm.split('_').filter(Boolean);
+    var tail = '';
+    if (parts.length >= 2 && parts[parts.length - 1].length <= 3 && parts[parts.length - 2].length <= 4) {
+      var cand2 = '_' + parts[parts.length - 2] + '_' + parts[parts.length - 1];
+      if (cand2.length <= 8) tail = cand2;
+    }
+    if (!tail && parts.length >= 1 && parts[parts.length - 1].length <= 6) {
+      tail = '_' + parts[parts.length - 1];
+    }
+    if (!tail) {
+      tail = '_' + norm.slice(-5).replace(/^_+/, '');
+    }
+    var headLen = Math.max(1, lim - tail.length);
+    var head = norm.slice(0, headLen).replace(/_+$/g, '');
+    return (head + tail).replace(/^_+|_+$/g, '').slice(0, lim).replace(/_+$/g, '');
   };
   if (pageAttr.utm_source || pageAttr.utm_campaign) {
     var srcSlug = cleanSlug(pageAttr.utm_source, 16);
-    var campSlug = cleanSlug(pageAttr.utm_campaign, 22);
-    var contSlug = cleanSlug(pageAttr.utm_content, 12);
+    var campSlug = cleanSlug(pageAttr.utm_campaign, 14);
+    var campFullSlug = cleanSlug(pageAttr.utm_campaign, 22);
+    var contSlug = fitContSlug(pageAttr.utm_content, 23);
     if (srcSlug || campSlug) {
       var rewriteStoreLinks = function () {
         document.querySelectorAll('a[href*="apps.apple.com/app/apple-store/"]').forEach(function (a) {
@@ -81,13 +102,13 @@
             var prevCt = (u.searchParams.get('ct') || 'web').replace(/^web_/, '');
             var nextCt;
             if (campSlug && contSlug) {
-              nextCt = ('w_' + campSlug + '_' + contSlug).slice(0, 40);
-            } else if (campSlug && srcSlug) {
-              nextCt = ('web_' + srcSlug + '_' + campSlug).slice(0, 40);
+              nextCt = ('w_' + campSlug + '_' + contSlug).slice(0, 40).replace(/_+$/g, '');
+            } else if (campFullSlug && srcSlug) {
+              nextCt = ('web_' + srcSlug + '_' + campFullSlug).slice(0, 40).replace(/_+$/g, '');
             } else if (srcSlug) {
-              nextCt = ('web_' + srcSlug + '_' + prevCt).slice(0, 40);
+              nextCt = ('web_' + srcSlug + '_' + prevCt).slice(0, 40).replace(/_+$/g, '');
             } else {
-              nextCt = ('web_' + campSlug).slice(0, 40);
+              nextCt = ('web_' + campFullSlug).slice(0, 40).replace(/_+$/g, '');
             }
             u.searchParams.set('ct', nextCt);
             a.setAttribute('href', u.toString());
@@ -123,21 +144,66 @@
       return m ? decodeURIComponent(m[1]) : '';
     } catch (_) { return ''; }
   };
+  var CS_CID_KEY = 'cs_cid_v1';
+  var getClickId = function () {
+    var existing = safeStore(window.sessionStorage, 'get', CS_CID_KEY);
+    if (existing && /^cs_[0-9a-f]{16}$/.test(existing)) return existing;
+    var hex = '';
+    try {
+      if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+        var buf = new Uint8Array(8);
+        window.crypto.getRandomValues(buf);
+        for (var i = 0; i < buf.length; i++) hex += buf[i].toString(16).padStart(2, '0');
+      }
+    } catch (_) {}
+    if (hex.length < 16) {
+      hex = '';
+      while (hex.length < 16) hex += Math.floor(Math.random() * 16).toString(16);
+    }
+    var cid = 'cs_' + hex.slice(0, 16);
+    safeStore(window.sessionStorage, 'set', CS_CID_KEY, cid);
+    return cid;
+  };
+  var cookieDomainSuffix = /(^|\.)cleansight\.ai$/i.test(window.location.hostname || '') ? ';domain=.cleansight.ai' : '';
   var getMetaIds = function () {
     var fbc = readCookie('_fbc');
     if (pageAttr.fbclid) {
-      var candidate = 'fb.1.' + Date.now() + '.' + String(pageAttr.fbclid).slice(0, 180);
-      if (!fbc || fbc.indexOf(String(pageAttr.fbclid).slice(0, 40)) === -1) {
+      var fc = String(pageAttr.fbclid).slice(0, 500);
+      var candidate = 'fb.1.' + Date.now() + '.' + fc;
+      if (!fbc || fbc.split('.').slice(3).join('.') !== fc) {
         fbc = candidate;
-        try { document.cookie = '_fbc=' + encodeURIComponent(fbc) + ';path=/;max-age=7776000;SameSite=Lax'; } catch (_) {}
+        try { document.cookie = '_fbc=' + encodeURIComponent(fbc) + ';path=/;max-age=7776000;SameSite=Lax' + cookieDomainSuffix; } catch (_) {}
       }
     }
     var fbp = readCookie('_fbp');
     if (!fbp) {
       fbp = 'fb.1.' + Date.now() + '.' + Math.floor(1e9 + Math.random() * 9e9);
-      try { document.cookie = '_fbp=' + encodeURIComponent(fbp) + ';path=/;max-age=7776000;SameSite=Lax'; } catch (_) {}
+      try { document.cookie = '_fbp=' + encodeURIComponent(fbp) + ';path=/;max-age=7776000;SameSite=Lax' + cookieDomainSuffix; } catch (_) {}
     }
     return { fbc: fbc, fbp: fbp };
+  };
+  var RC_WEB_CHECKOUT_URL = 'https://pay.rev.cat/rjczhqvtbcxdxecw/';
+  var buildRcWebCheckoutUrl = function (opts) {
+    try {
+      var u = new URL(RC_WEB_CHECKOUT_URL);
+      var ids = getMetaIds();
+      if (pageAttr.utm_source) u.searchParams.set('utm_source', pageAttr.utm_source);
+      if (pageAttr.utm_medium) u.searchParams.set('utm_medium', pageAttr.utm_medium);
+      if (pageAttr.utm_campaign) u.searchParams.set('utm_campaign', pageAttr.utm_campaign);
+      if (pageAttr.utm_content) u.searchParams.set('utm_content', pageAttr.utm_content);
+      if (ids.fbc) u.searchParams.set('metadata[fbc]', ids.fbc);
+      if (ids.fbp) u.searchParams.set('metadata[fbp]', ids.fbp);
+      if (pageAttr.gclid) u.searchParams.set('metadata[gclid]', pageAttr.gclid);
+      if (pageAttr.rdt_cid) u.searchParams.set('metadata[rdt_cid]', pageAttr.rdt_cid);
+      u.searchParams.set('metadata[cs_cid]', getClickId());
+      var srcPath = (window.location.pathname || (opts && opts.defaultPath) || '/quiz/').slice(0, 64);
+      u.searchParams.set('metadata[src_path]', srcPath);
+      u.searchParams.set('metadata[lang]', (opts && opts.lang) || 'en');
+      if (opts && opts.funnel) u.searchParams.set('metadata[funnel]', opts.funnel);
+      return u.toString();
+    } catch (_) {
+      return RC_WEB_CHECKOUT_URL;
+    }
   };
   var makeEventId = function (prefix) {
     return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
@@ -155,6 +221,12 @@
       if (ids.fbp) payload.fbp = ids.fbp;
       if (customData && customData.content_name) payload.content_name = String(customData.content_name).slice(0, 64);
       if (customData && customData.content_category) payload.content_category = String(customData.content_category).slice(0, 64);
+      if (customData && typeof customData.value === 'number' && isFinite(customData.value)) payload.value = customData.value;
+      if (customData && customData.currency) payload.currency = String(customData.currency).toUpperCase().slice(0, 3);
+      if (eventName === 'InitiateCheckout') {
+        payload.cs_cid = getClickId();
+        if (pageAttr.rdt_cid) payload.rdt_cid = String(pageAttr.rdt_cid).slice(0, 200);
+      }
       var serialized = JSON.stringify(payload);
       if (navigator.sendBeacon) {
         navigator.sendBeacon(metaCapiUrl, serialized);
@@ -288,7 +360,7 @@
         } else if (name === 'web_cta_click' && payload.cta_target === 'web_checkout') {
           if (!safeStore(window.sessionStorage, 'get', 'cs_meta_ic_fired_v1')) {
             safeStore(window.sessionStorage, 'set', 'cs_meta_ic_fired_v1', '1');
-            fireMetaEvent('InitiateCheckout', { content_name: 'rc_web_billing', content_category: 'web_checkout', value: 24.99, currency: 'USD' }, 'ic');
+            fireMetaEvent('InitiateCheckout', { content_name: 'rc_web_billing', content_category: 'web_checkout', value: 2.99, currency: 'USD' }, 'ic');
           }
           if (!safeStore(window.sessionStorage, 'get', 'cs_meta_lead_fired_v1')) {
             safeStore(window.sessionStorage, 'set', 'cs_meta_lead_fired_v1', '1');
@@ -1004,11 +1076,10 @@
     var qAnswers = { pain: 'storage', size: 'medium' };
     var currentStep = '1';
     var calcTimer = null;
-    // Pre-Approval #4 + 30 Dec Forensic Split: EN routes to RevenueCat Web Apple Pay ($2.99 7d pass) by default;
-    // AR Gulf (/ar/quiz/, /ar/rescue/) stays on native localized Arabic App Store (AED/QAR Face ID, proven $0.32/Lead)
-    // because pay.rev.cat renders English USD only. Both remain overridable via ?checkout=web or ?checkout=app.
-    var WEB_CHECKOUT_DEFAULT = !isArQ;
-    var WEB_CHECKOUT_URL = 'https://pay.rev.cat/rjczhqvtbcxdxecw/';
+    // Stage 0 P0-4 Option A: Cold EN & AR traffic defaults to Free Scan on App Store
+    // (6 Family iPhones, local currency, zero pay-before-scan shock).
+    // Explicit ?checkout=web activates the clean honest USD 1-iPhone RevenueCat Apple Pay split-test variant.
+    var WEB_CHECKOUT_DEFAULT = false;
     var isWebCheckoutMode = function () {
       try {
         var sp = new URLSearchParams(window.location.search || '');
@@ -1017,38 +1088,53 @@
       } catch (_) {}
       return WEB_CHECKOUT_DEFAULT;
     };
+    var webModeQ = isWebCheckoutMode();
     var buildWebCheckoutUrl = function () {
-      try {
-        var u = new URL(WEB_CHECKOUT_URL);
-        var ids = getMetaIds();
-        if (ids.fbc) u.searchParams.set('fbc', ids.fbc);
-        if (ids.fbp) u.searchParams.set('fbp', ids.fbp);
-        if (pageAttr.utm_source) u.searchParams.set('utm_source', pageAttr.utm_source);
-        if (pageAttr.utm_campaign) u.searchParams.set('utm_campaign', pageAttr.utm_campaign);
-        if (pageAttr.utm_content) u.searchParams.set('utm_content', pageAttr.utm_content);
-        if (pageAttr.gclid) u.searchParams.set('gclid', pageAttr.gclid);
-        u.searchParams.set('lang', isArQ ? 'ar' : 'en');
-        u.searchParams.set('pain', qAnswers.pain);
-        u.searchParams.set('size', qAnswers.size);
-        return u.toString();
-      } catch (_) {
-        return WEB_CHECKOUT_URL;
-      }
+      return buildRcWebCheckoutUrl({
+        defaultPath: isArQ ? '/ar/quiz/' : '/quiz/',
+        lang: isArQ ? 'ar' : 'en',
+        funnel: 'quiz_' + qAnswers.pain + '_' + qAnswers.size
+      });
     };
     var storeCtaEl = document.getElementById('quizStoreCta');
     var defaultAppStoreHref = storeCtaEl ? (storeCtaEl.getAttribute('href') || 'https://apps.apple.com/app/id6814124358') : 'https://apps.apple.com/app/id6814124358';
+    var WEB_TERMS_TEXT_Q = isArQ
+      ? 'عرض 7 أيام بـ \u2066$2.99\u2069 ثم \u2066$29.99\u2069/سنة (دولار USD · آيفون واحد · رابط تفعيل فوري عبر البريد)'
+      : '$2.99 7-day pass → $29.99/yr (USD · 1 iPhone · instant email activation link)';
+
+    if (webModeQ) {
+      var qMinBadge = document.querySelector('.min-badge');
+      if (qMinBadge) qMinBadge.textContent = isArQ ? 'يعمل دون إنترنت · Apple Pay' : 'Works Offline · Apple Pay';
+      var s1Muted = quizApp.querySelector('.quiz-step[data-step="1"] .muted');
+      if (s1Muted) s1Muted.textContent = isArQ ? 'بضغطتين فقط احسب توفيرك مقابل iCloud+ وجهّز عرض Apple Pay الفوري — دون رفع صورك.' : '2 quick taps to calculate your 5-year iCloud+ savings and instant USD Apple Pay pass — zero uploads.';
+      var s2Muted = quizApp.querySelector('.quiz-step[data-step="2"] .muted');
+      if (s2Muted) s2Muted.textContent = isArQ ? 'يُحسب التقدير داخل متصفحك فقط — مقارنة 5 سنوات بالدولار USD.' : 'Calculated strictly in your browser — 5-year comparison in USD.';
+      var scMuted = quizApp.querySelector('.quiz-step[data-step="calc"] .muted');
+      if (scMuted) scMuted.textContent = isArQ ? 'نجهّز مقارنة 5 سنوات وعرض Apple Pay الفوري بالدولار — بالكامل داخل متصفحك.' : 'Preparing your 5-year USD comparison and instant Apple Pay pass — 100% in your browser.';
+    }
+
     var syncCheckoutMode = function () {
-      if (!isWebCheckoutMode() || !storeCtaEl) return;
+      if (!webModeQ || !storeCtaEl) return;
       var currentAppHref = storeCtaEl.getAttribute('href') || defaultAppStoreHref;
       if (currentAppHref.indexOf('apps.apple.com') !== -1) defaultAppStoreHref = currentAppHref;
+      var currBar = document.getElementById('quizCurrencyBar');
+      if (currBar) {
+        currBar.hidden = true;
+        currBar.style.display = 'none';
+      }
+      var webTermsEl = document.getElementById('quizWebTerms');
+      if (webTermsEl) {
+        webTermsEl.textContent = WEB_TERMS_TEXT_Q;
+        webTermsEl.hidden = false;
+      }
       storeCtaEl.setAttribute('href', buildWebCheckoutUrl());
       storeCtaEl.setAttribute('data-track', 'quiz_web_checkout');
-      storeCtaEl.textContent = isArQ ? 'تفعيل سريع عبر Apple Pay' : 'Unlock Pro with Apple Pay';
+      storeCtaEl.textContent = isArQ ? 'تفعيل Pro عبر Apple Pay' : 'Unlock Pro with Apple Pay';
       var chipEl = document.getElementById('quizCodeChip');
       if (chipEl && !chipEl.getAttribute('data-web-swapped')) {
         chipEl.setAttribute('data-web-swapped', '1');
-        var label = isArQ ? 'أو جرّب الفحص المجاني أولاً:' : 'Or start with a free scan:';
-        var linkText = isArQ ? 'تحميل من App Store' : 'Download on App Store';
+        var label = isArQ ? 'أو افحص مجانًا (6 أجهزة):' : 'Or scan free (6 family iPhones):';
+        var linkText = isArQ ? 'تحميل مجاني من App Store' : 'Download Free on App Store';
         chipEl.innerHTML = '<span class="quiz-code-text">' + label + '</span><a class="quiz-copy-btn" id="quizAppStoreFallback" data-track="quiz_appstore_fallback" href="' + defaultAppStoreHref + '">' + linkText + '</a>';
       } else {
         var fb = document.getElementById('quizAppStoreFallback');
@@ -1081,6 +1167,7 @@
       'Europe/London':1,'Europe/Belfast':1,'Europe/Jersey':1,'Europe/Guernsey':1,'Europe/Isle_of_Man':1
     };
     var detectQuizStore = function () {
+      if (webModeQ) return 'US';
       try {
         var tz = (Intl && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : '';
         if (tz === 'Asia/Dubai') return 'AE';
@@ -1092,7 +1179,7 @@
         if (tz === 'Pacific/Auckland' || tz === 'Pacific/Chatham') return 'NZ';
         if (UK_TZ[tz]) return 'UK';
       } catch (_) {}
-      return 'US';
+      return isArQ ? 'AE' : 'US';
     };
     var activeStore = detectQuizStore();
     var fmtQuizMoney = function (n, cfg) {
@@ -1127,7 +1214,7 @@
     };
 
     var renderVerdict = function (emitComplete) {
-      var cfg = QUIZ_STORES[activeStore] || QUIZ_STORES.US;
+      var cfg = QUIZ_STORES[webModeQ ? 'US' : activeStore] || QUIZ_STORES.US;
       var perPhone = cfg.annual / 72;
       var perPhoneText = fmtQuizMoney(perPhone, cfg) + (isArQ ? '/شهر' : '/mo');
       var annualText = fmtQuizMoney(cfg.annual, cfg);
@@ -1140,9 +1227,11 @@
       var save2tb = cloud2tbFive - cfg.lifetime;
 
       var titleEl = document.getElementById('quizVerdictTitle');
+      var proofEl = document.getElementById('quizProofPill');
       var gbEl = document.getElementById('quizGbVal');
       var saveLabelEl = document.getElementById('quizSaveLabel');
       var saveEl = document.getElementById('quizSaveVal');
+      var perLabelEl = document.getElementById('quizPerPhoneLabel');
       var perEl = document.getElementById('quizPerPhoneVal');
       var cloudLabelEl = document.getElementById('quizCloudLabel');
       var cloudValEl = document.getElementById('quizCloudVal');
@@ -1152,6 +1241,10 @@
       var cleanBarEl = document.getElementById('quizCleanBar');
       var listEl = document.getElementById('quizChecklist');
       var fineEl = document.getElementById('quizFinePrint');
+
+      if (proofEl && webModeQ) {
+        proofEl.textContent = isArQ ? 'يعمل 100% محليًا · وضع الطيران · تفعيل فوري بالبريد' : '100% Offline · Airplane Mode · Instant Email Activation';
+      }
 
       var gbText;
       if (qAnswers.size === 'small') {
@@ -1165,9 +1258,15 @@
         if (cloudLabelEl) cloudLabelEl.textContent = isArQ ? ('ترقية ' + LRI_ICLOUD + ' الشهرية') : 'iCloud+ 50–200 GB';
         if (cloudValEl) cloudValEl.textContent = rangeMo;
         if (cloudBarEl) cloudBarEl.style.width = '100%';
-        if (cleanLabelEl) cleanLabelEl.textContent = isArQ ? (LRI_CS + ' السنوي (6 أجهزة)') : 'CleanSight Annual (6 phones)';
-        if (cleanValEl) cleanValEl.textContent = perPhoneText;
-        if (cleanBarEl) cleanBarEl.style.width = Math.max(16, Math.min(82, Math.round((perPhone / cfg.ic200) * 100))) + '%';
+        if (webModeQ) {
+          if (cleanLabelEl) cleanLabelEl.textContent = isArQ ? (LRI_CS + ' عرض الويب') : 'CleanSight Web Pass';
+          if (cleanValEl) cleanValEl.textContent = isArQ ? '\u2066$2.99\u2069 / 7 أيام' : '$2.99 / 7d';
+          if (cleanBarEl) cleanBarEl.style.width = '42%';
+        } else {
+          if (cleanLabelEl) cleanLabelEl.textContent = isArQ ? (LRI_CS + ' السنوي (6 أجهزة)') : 'CleanSight Annual (6 phones)';
+          if (cleanValEl) cleanValEl.textContent = perPhoneText;
+          if (cleanBarEl) cleanBarEl.style.width = Math.max(16, Math.min(82, Math.round((perPhone / cfg.ic200) * 100))) + '%';
+        }
         if (saveLabelEl) saveLabelEl.textContent = isArQ ? 'الترقية التي تتفاداها' : 'Upgrade avoided';
         if (saveEl) saveEl.textContent = rangeMo;
       } else if (qAnswers.size === 'large') {
@@ -1205,27 +1304,56 @@
       }
 
       if (gbEl) gbEl.textContent = gbText;
-      if (perEl) perEl.textContent = perPhoneText;
+      if (webModeQ) {
+        if (perLabelEl) perLabelEl.textContent = isArQ ? 'عرض الويب (USD)' : 'Web Pass (USD)';
+        if (perEl) perEl.textContent = isArQ ? '\u2066$2.99\u2069 / 7 أيام' : '$2.99 / 7d';
+      } else {
+        if (perLabelEl) perLabelEl.textContent = isArQ ? 'السنوي · 6 أجهزة' : 'Annual · 6 iPhones';
+        if (perEl) perEl.textContent = perPhoneText;
+      }
       if (listEl) {
-        var bullets = isArQ
-          ? [
-              qAnswers.pain === 'security'
-                ? 'فلتر رسائل الاحتيال دون إنترنت + حاجب إعلانات Safari + خزنة Face ID للبطاقات والهويات.'
-                : 'تنظيف المكررة والضبابية وضغط فيديوهات 4K محليًا على جهازك دون رفع أي صورة.',
-              'خطة واحدة تغطي حتى 6 أجهزة عائلية (' + annualText + '/سنة = ' + perPhoneText + ' لكل جهاز) أو ' + lifetimeText + ' مدى الحياة.'
-            ]
-          : [
-              qAnswers.pain === 'security'
-                ? 'Offline SMS Scam Filter + 5,000+ rule Safari Blocker + zero-iCloud Face ID Vault.'
-                : 'Clean duplicates, blurry shots & shrink 4K videos on-device with zero cloud uploads.',
-              'One plan covers 6 family iPhones (' + annualText + '/yr = ' + perPhoneText + ' per phone) or ' + lifetimeText + ' Lifetime once.'
-            ];
+        var bullets;
+        if (webModeQ) {
+          bullets = isArQ
+            ? [
+                qAnswers.pain === 'security'
+                  ? 'فلتر رسائل الاحتيال دون إنترنت + حاجب إعلانات Safari + خزنة Face ID للبطاقات والهويات.'
+                  : 'تنظيف المكررة والضبابية وضغط فيديوهات 4K محليًا على جهازك دون رفع أي صورة.',
+                WEB_TERMS_TEXT_Q + '.'
+              ]
+            : [
+                qAnswers.pain === 'security'
+                  ? 'Offline SMS Scam Filter + 5,000+ rule Safari Blocker + zero-iCloud Face ID Vault.'
+                  : 'Clean duplicates, blurry shots & shrink 4K videos on-device with zero cloud uploads.',
+                'USD web pass for 1 iPhone with instant email activation link — cancel anytime.'
+              ];
+        } else {
+          bullets = isArQ
+            ? [
+                qAnswers.pain === 'security'
+                  ? 'فلتر رسائل الاحتيال دون إنترنت + حاجب إعلانات Safari + خزنة Face ID للبطاقات والهويات.'
+                  : 'تنظيف المكررة والضبابية وضغط فيديوهات 4K محليًا على جهازك دون رفع أي صورة.',
+                'خطة واحدة تغطي حتى 6 أجهزة عائلية (' + annualText + '/سنة = ' + perPhoneText + ' لكل جهاز) أو ' + lifetimeText + ' مدى الحياة.'
+              ]
+            : [
+                qAnswers.pain === 'security'
+                  ? 'Offline SMS Scam Filter + 5,000+ rule Safari Blocker + zero-iCloud Face ID Vault.'
+                  : 'Clean duplicates, blurry shots & shrink 4K videos on-device with zero cloud uploads.',
+                'One plan covers 6 family iPhones (' + annualText + '/yr = ' + perPhoneText + ' per phone) or ' + lifetimeText + ' Lifetime once.'
+              ];
+        }
         listEl.innerHTML = bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('');
       }
       if (fineEl) {
-        fineEl.textContent = isArQ
-          ? ('الفحص مجاني. السنوي ' + annualText + '/سنة (' + perPhoneText + ' لكل جهاز لـ 6 أجهزة، تجربة 7 أيام) أو مدى الحياة ' + lifetimeText + ' مرة واحدة. صورك لا تغادر جهازك.')
-          : ('Scanning is free. Annual Pro is ' + annualText + '/yr (' + perPhoneText + ' per phone for 6 iPhones, 7-day trial) or Lifetime ' + lifetimeText + ' once. Photos never leave your iPhone.');
+        if (webModeQ) {
+          fineEl.textContent = isArQ
+            ? 'دفع الويب يحصّل \u2066$2.99\u2069 لمدة 7 أيام ثم \u2066$29.99\u2069/سنة بالدولار (آيفون واحد، رابط تفعيل فوري عبر البريد، إلغاء بأي وقت). صورك لا تغادر جهازك.'
+            : 'Web checkout bills $2.99 for a 7-day pass, then $29.99/yr in USD (1 iPhone, instant email activation link, cancel anytime). Photos never leave your iPhone.';
+        } else {
+          fineEl.textContent = isArQ
+            ? ('الفحص مجاني. السنوي ' + annualText + '/سنة (' + perPhoneText + ' لكل جهاز لـ 6 أجهزة، تجربة 7 أيام) أو مدى الحياة ' + lifetimeText + ' مرة واحدة. صورك لا تغادر جهازك.')
+            : ('Scanning is free. Annual Pro is ' + annualText + '/yr (' + perPhoneText + ' per phone for 6 iPhones, 7-day trial) or Lifetime ' + lifetimeText + ' once. Photos never leave your iPhone.');
+        }
       }
       syncCurrencyPills();
       syncCheckoutMode();
@@ -1346,15 +1474,26 @@
       SA: { enSym: 'SAR ', arSym: ' ر.س', arAfter: true, annual: 99.99, lifetime: 149.99 }
     };
     var R_HOGS = isArR ? {
-      dupes: { keepT: 'اللقطة الأوضح تلقائيًا', keepS: 'تحليل 100% على جهازك', remT: '4–8 نسخ مكررة', remS: 'تبقى 30 يومًا بالمحذوفة مؤخرًا', gb: '14 – 28 جيجا', pct: 74 },
-      videos: { keepT: 'نفس الذكريات بجودة HEVC', keepS: 'معاينة قبل/بعد الضغط', remT: 'تقليص حجم فيديوهات 4K', remS: 'توفير حتى 55% من حجم الفيديو', gb: '18 – 42 جيجا', pct: 88 },
-      whatsapp: { keepT: 'المحادثات والصور المهمة', keepS: 'إبقاء الإيصالات في ألبوم خاص', remT: 'لقطات مكررة ووسائط قديمة', remS: 'مع فحص البطاقات والهويات محليًا', gb: '10 – 22 جيجا', pct: 64 }
+      dupes: { keepT: 'اللقطة الأوضح تلقائيًا', keepS: 'تحليل 100% على جهازك', remT: 'النسخ الإضافية', remS: 'تبقى 30 يومًا بالمحذوفة مؤخرًا', tag: 'فحص 30 ث', pct: 74 },
+      videos: { keepT: 'نفس الذكريات بجودة HEVC', keepS: 'معاينة قبل وبعد الضغط', remT: 'فيديوهات 4K الضخمة', remS: 'ضغط محلي بالكامل على الآيفون', tag: 'ضغط محلي', pct: 88 },
+      whatsapp: { keepT: 'المحادثات والإيصالات المهمة', keepS: 'حفظ الإيصالات في ألبوم خاص', remT: 'لقطات مكررة ووسائط قديمة', remS: 'مع فحص البطاقات والهويات محليًا', tag: 'فحص محلي', pct: 64 }
     } : {
-      dupes: { keepT: 'Sharpest Original', keepS: 'Auto-picked on-device', remT: '4–8 Extra Shots', remS: '30-day Recently Deleted', gb: '14 – 28 GB', pct: 74 },
-      videos: { keepT: 'Crisp HEVC Video', keepS: 'Original vs. Compressed preview', remT: 'Heavy 4K Raw Copies', remS: 'Shrinks large videos up to 55%', gb: '18 – 42 GB', pct: 88 },
-      whatsapp: { keepT: 'Saved Chats & Receipts', keepS: 'Auto-files receipts & tickets', remT: 'Old Memes & OTP Captures', remS: 'Plus local ID/card Privacy Scan', gb: '10 – 22 GB', pct: 64 }
+      dupes: { keepT: 'Sharpest Original', keepS: 'Auto-picked on-device', remT: 'Extra Copies', remS: '30-day Recently Deleted', tag: '30s Scan', pct: 74 },
+      videos: { keepT: 'Crisp HEVC Video', keepS: 'Original vs. Compressed preview', remT: 'Oversized 4K Originals', remS: 'Re-encoded locally on iPhone', tag: 'HEVC Local', pct: 88 },
+      whatsapp: { keepT: 'Saved Chats & Receipts', keepS: 'Auto-files receipts & tickets', remT: 'Old Memes & OTP Captures', remS: 'Plus local ID/card Privacy Scan', tag: 'Local OCR', pct: 64 }
     };
+    var R_WEB_CHECKOUT_DEFAULT = false;
+    var isRWebCheckout = function () {
+      try {
+        var sp = new URLSearchParams(window.location.search || '');
+        if (sp.get('checkout') === 'web') return true;
+        if (sp.get('checkout') === 'app') return false;
+      } catch (_) {}
+      return R_WEB_CHECKOUT_DEFAULT;
+    };
+    var rWebMode = isRWebCheckout();
     var detectRescueStore = function () {
+      if (rWebMode) return 'US';
       try {
         var tz = (Intl && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : '';
         if (tz === 'Asia/Dubai') return 'AE';
@@ -1370,16 +1509,6 @@
     };
     var rStore = detectRescueStore();
     var rHog = 'dupes';
-    var R_WEB_CHECKOUT_DEFAULT = !isArR;
-    var R_WEB_CHECKOUT_URL = 'https://pay.rev.cat/rjczhqvtbcxdxecw/';
-    var isRWebCheckout = function () {
-      try {
-        var sp = new URLSearchParams(window.location.search || '');
-        if (sp.get('checkout') === 'web') return true;
-        if (sp.get('checkout') === 'app') return false;
-      } catch (_) {}
-      return R_WEB_CHECKOUT_DEFAULT;
-    };
     var fmtRMoney = function (n, cfg) {
       var num = Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       if (isArR && cfg.arAfter) return num + cfg.arSym;
@@ -1388,38 +1517,46 @@
     };
     var rCta = document.getElementById('rescueStoreCta');
     var rDefaultHref = rCta ? (rCta.getAttribute('href') || 'https://apps.apple.com/app/id6814124358') : 'https://apps.apple.com/app/id6814124358';
+    var R_WEB_TERMS_TEXT = isArR
+      ? 'عرض 7 أيام بـ \u2066$2.99\u2069 ثم \u2066$29.99\u2069/سنة (دولار USD · آيفون واحد · رابط تفعيل فوري عبر البريد)'
+      : '$2.99 7-day pass → $29.99/yr (USD · 1 iPhone · instant email activation link)';
+
     var syncRescueCheckout = function () {
-      if (!isRWebCheckout() || !rCta) return;
+      if (!rWebMode || !rCta) return;
       var cur = rCta.getAttribute('href') || rDefaultHref;
       if (cur.indexOf('apps.apple.com') !== -1) rDefaultHref = cur;
-      try {
-        var u = new URL(R_WEB_CHECKOUT_URL);
-        var ids = getMetaIds();
-        if (ids.fbc) u.searchParams.set('fbc', ids.fbc);
-        if (ids.fbp) u.searchParams.set('fbp', ids.fbp);
-        if (pageAttr.utm_source) u.searchParams.set('utm_source', pageAttr.utm_source);
-        if (pageAttr.utm_campaign) u.searchParams.set('utm_campaign', pageAttr.utm_campaign);
-        if (pageAttr.utm_content) u.searchParams.set('utm_content', pageAttr.utm_content);
-        if (pageAttr.gclid) u.searchParams.set('gclid', pageAttr.gclid);
-        u.searchParams.set('lang', isArR ? 'ar' : 'en');
-        u.searchParams.set('funnel', 'rescue_' + rHog);
-        rCta.setAttribute('href', u.toString());
-      } catch (_) {
-        rCta.setAttribute('href', R_WEB_CHECKOUT_URL);
+      var rMinBadge = document.querySelector('.min-badge');
+      if (rMinBadge) rMinBadge.textContent = isArR ? 'يعمل دون إنترنت · Apple Pay' : 'Works Offline · Apple Pay';
+      var rCurrBar = document.getElementById('rescueCurrencyBar');
+      if (rCurrBar) {
+        rCurrBar.hidden = true;
+        rCurrBar.style.display = 'none';
       }
+      var rWebTerms = document.getElementById('rescueWebTerms');
+      if (rWebTerms) {
+        rWebTerms.textContent = R_WEB_TERMS_TEXT;
+        rWebTerms.hidden = false;
+      }
+      rCta.setAttribute('href', buildRcWebCheckoutUrl({
+        defaultPath: isArR ? '/ar/rescue/' : '/rescue/',
+        lang: isArR ? 'ar' : 'en',
+        funnel: 'rescue_' + rHog
+      }));
       rCta.setAttribute('data-track', 'rescue_web_checkout');
-      rCta.textContent = isArR ? 'تفعيل سريع عبر Apple Pay' : 'Unlock Pro with Apple Pay';
+      rCta.textContent = isArR ? 'تفعيل Pro عبر Apple Pay' : 'Unlock Pro with Apple Pay';
       var chip = document.getElementById('rescueCodeChip');
       if (chip && !chip.getAttribute('data-web-swapped')) {
         chip.setAttribute('data-web-swapped', '1');
-        var lbl = isArR ? 'أو ابدأ بالفحص المجاني أولاً:' : 'Or start with a free scan:';
-        var lnk = isArR ? 'تحميل من App Store' : 'Download on App Store';
-        chip.innerHTML = '<span class="quiz-code-text">' + lbl + '</span><a class="quiz-copy-btn" data-track="rescue_appstore_fallback" href="' + rDefaultHref + '">' + lnk + '</a>';
+        var lbl = isArR ? 'أو افحص مجانًا (6 أجهزة):' : 'Or scan free (6 family iPhones):';
+        var lnk = isArR ? 'تحميل مجاني من App Store' : 'Download Free on App Store';
+        chip.innerHTML = '<span class="quiz-code-text">' + lbl + '</span><a class="quiz-copy-btn" id="rescueAppStoreFallback" data-track="rescue_appstore_fallback" href="' + rDefaultHref + '">' + lnk + '</a>';
       }
     };
     var renderRescue = function () {
       var h = R_HOGS[rHog] || R_HOGS.dupes;
-      var cfg = R_STORES[rStore] || R_STORES.US;
+      var cfg = R_STORES[rWebMode ? 'US' : rStore] || R_STORES.US;
+      var annualText = fmtRMoney(cfg.annual, cfg);
+      var lifetimeText = fmtRMoney(cfg.lifetime, cfg);
       var perPhone = fmtRMoney(cfg.annual / 72, cfg) + (isArR ? '/شهر' : '/mo');
       var kt = document.getElementById('rescueKeepTitle');
       var ks = document.getElementById('rescueKeepSub');
@@ -1427,14 +1564,35 @@
       var rs = document.getElementById('rescueRemSub');
       var gb = document.getElementById('rescueGbOut');
       var bar = document.getElementById('rescueBarFill');
+      var pl = document.getElementById('rescuePlanLabel');
       var pp = document.getElementById('rescuePerPhone');
+      var pps = document.getElementById('rescuePerPhoneSub');
+      var fp = document.getElementById('rescueFinePrint');
       if (kt) kt.textContent = h.keepT;
       if (ks) ks.textContent = h.keepS;
       if (rt) rt.textContent = h.remT;
       if (rs) rs.textContent = h.remS;
-      if (gb) gb.textContent = h.gb;
+      if (gb) gb.textContent = h.tag;
       if (bar) bar.style.width = h.pct + '%';
-      if (pp) pp.textContent = perPhone;
+      if (rWebMode) {
+        if (pl) pl.textContent = isArR ? 'عرض الويب (USD)' : 'Web Pass (USD)';
+        if (pp) pp.textContent = isArR ? '\u2066$2.99\u2069 / 7 أيام' : '$2.99 / 7d';
+        if (pps) pps.textContent = isArR ? 'ثم \u2066$29.99\u2069/سنة · جهاز واحد' : 'then $29.99/yr · 1 iPhone';
+        if (fp) {
+          fp.textContent = isArR
+            ? 'دفع الويب يحصّل \u2066$2.99\u2069 لمدة 7 أيام ثم \u2066$29.99\u2069/سنة بالدولار (آيفون واحد، رابط تفعيل فوري عبر البريد، إلغاء بأي وقت). صورك لا تغادر جهازك وتبقى 30 يومًا في «المحذوفة مؤخرًا».'
+            : 'Web checkout bills $2.99 for a 7-day pass, then $29.99/yr in USD (1 iPhone, instant email activation link, cancel anytime). Photos never leave your iPhone and stay in Recently Deleted for 30 days.';
+        }
+      } else {
+        if (pl) pl.textContent = isArR ? 'السنوي · 6 أجهزة' : 'Annual · 6 iPhones';
+        if (pp) pp.textContent = annualText + (isArR ? '/سنة' : '/yr');
+        if (pps) pps.textContent = isArR ? (perPhone + ' لكل جهاز') : (perPhone + ' per phone');
+        if (fp) {
+          fp.textContent = isArR
+            ? ('الفحص مجاني بالكامل (مع أول 5 صور مجانًا). السنوي ' + annualText + '/سنة (' + perPhone + ' لكل جهاز لـ 6 أجهزة، تجربة 7 أيام) أو مدى الحياة ' + lifetimeText + ' مرة واحدة. بدون حساب وصورك تبقى على جهازك.')
+            : ('Scanning is free (first 5-photo clean-up free). Annual Pro is ' + annualText + '/yr (' + perPhone + ' per phone for 6 family iPhones, 7-day trial) or Lifetime ' + lifetimeText + ' once. Zero account required; photos stay on-device.');
+        }
+      }
       rescueApp.querySelectorAll('.rescue-tab').forEach(function (b) {
         var on = b.getAttribute('data-hog') === rHog;
         b.classList.toggle('is-active', on);
@@ -1477,6 +1635,56 @@
       });
     }
     renderRescue();
+  }
+
+  // GCC-aware localized pricing switcher on Arabic home page (/ar/, AE/QA/KW/SA).
+  var arHomeCurrBar = document.getElementById('arHomeCurrencyBar');
+  if (arHomeCurrBar) {
+    var AR_HOME_STORES = {
+      AE: { name: 'متجر الإمارات', mo: '14.99 د.إ', yr: '129.99 د.إ', per: '1.81 د.إ/شهر لكل آيفون (6 أجهزة)', lt: '249.99 د.إ', deal: '69.99 د.إ' },
+      QA: { name: 'متجر قطر', mo: '14.99 ر.ق', yr: '129.99 ر.ق', per: '1.81 ر.ق/شهر لكل آيفون (6 أجهزة)', lt: '249.99 ر.ق', deal: '69.99 ر.ق' },
+      KW: { name: 'متجر الكويت', mo: '\u2066$3.99\u2069', yr: '\u2066$34.99\u2069', per: '\u2066$0.49\u2069/شهر لكل آيفون (6 أجهزة)', lt: '\u2066$69.99\u2069', deal: '\u2066$24.99\u2069' },
+      SA: { name: 'المتجر السعودي', mo: '14.99 ر.س', yr: '99.99 ر.س', per: '1.39 ر.س/شهر لكل آيفون (6 أجهزة)', lt: '149.99 ر.س', deal: '69.99 ر.س' }
+    };
+    var detectArHomeStore = function () {
+      try {
+        var tz = (Intl && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : '';
+        if (tz === 'Asia/Qatar') return 'QA';
+        if (tz === 'Asia/Kuwait') return 'KW';
+        if (tz === 'Asia/Riyadh') return 'SA';
+      } catch (_) {}
+      return 'AE';
+    };
+    var arHomeStore = detectArHomeStore();
+    var renderArHomePrices = function () {
+      var c = AR_HOME_STORES[arHomeStore] || AR_HOME_STORES.AE;
+      var m = document.getElementById('arPriceMonthly');
+      var y = document.getElementById('arPriceAnnual');
+      var p = document.getElementById('arPriceAnnualPer');
+      var l = document.getElementById('arPriceLifetime');
+      var n = document.getElementById('arPricingNote');
+      var d = document.getElementById('arHomeDealPrice');
+      if (m) m.textContent = c.mo;
+      if (y) y.textContent = c.yr;
+      if (p) p.textContent = c.per;
+      if (l) l.textContent = c.lt;
+      if (d) d.textContent = c.deal;
+      if (n) n.textContent = 'أسعار ' + c.name + ' (وتتوفر أسعار محلية في الإمارات وقطر والكويت والسعودية). يعرض \u2066App Store\u2069 السعر الدقيق بعملتك المحلية قبل الشراء.';
+      arHomeCurrBar.querySelectorAll('.quiz-curr-pill').forEach(function (btn) {
+        var on = btn.getAttribute('data-store') === arHomeStore;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
+    arHomeCurrBar.querySelectorAll('.quiz-curr-pill').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var s = btn.getAttribute('data-store');
+        if (!s || !AR_HOME_STORES[s]) return;
+        arHomeStore = s;
+        renderArHomePrices();
+      });
+    });
+    renderArHomePrices();
   }
 
   // Interactive 5-Second Storage Waste Calculator inside Panic Storage SEO Guides.

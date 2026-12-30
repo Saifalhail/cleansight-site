@@ -384,6 +384,9 @@ body.minimal-chrome main{flex:1 0 auto;display:flex;flex-direction:column}
 .quiz-m-label{font-size:11px;font-weight:700;color:var(--ink3);line-height:1.2}
 .quiz-m-val{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);line-height:1.2}
 .quiz-m-val.is-save{color:var(--green)}
+.quiz-m-sub{font-size:10.5px;font-weight:600;color:var(--ink3);line-height:1.2}
+.web-checkout-terms{padding:8px 11px;border-radius:12px;background:#EEF4FF;border:1px solid rgba(36,87,230,.24);font-size:12px;font-weight:700;color:var(--ink);line-height:1.35}
+.web-checkout-terms[hidden]{display:none}
 .quiz-bullets{margin:2px 0 0;padding-inline-start:16px;gap:3px;font-size:12.5px;line-height:1.35}
 .quiz-curr-bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .quiz-curr-pill{appearance:none;border:1px solid var(--line2);background:var(--surface2);color:var(--ink2);font:700 11px/1 var(--font);padding:6px 8px;min-height:28px;border-radius:999px;cursor:pointer;transition:background .14s ease,border-color .14s ease,color .14s ease}
@@ -429,6 +432,8 @@ body.minimal-chrome main{flex:1 0 auto;display:flex;flex-direction:column}
   .quiz-metrics{gap:6px;padding-top:5px}
   .quiz-m-label{font-size:10px}
   .quiz-m-val{font-size:13.5px}
+  .quiz-m-sub{font-size:9.5px}
+  .web-checkout-terms{padding:6px 9px;font-size:11px;line-height:1.3}
   .quiz-bullets{font-size:11.5px;line-height:1.3;gap:2px}
   .quiz-curr-pill{font-size:10.5px;padding:5px 7px;min-height:26px}
   #quizStoreCta{min-height:46px;padding:11px 16px;font-size:15px}
@@ -465,8 +470,8 @@ body.minimal-chrome main{flex:1 0 auto;display:flex;flex-direction:column}
 .rescue-badge.is-keep{background:#DCFCE7;color:#166534}
 .rescue-badge.is-remove{background:#FEE2E2;color:#991B1B}
 .rescue-meter{display:flex;flex-direction:column;gap:5px}
-.rescue-meter-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink2)}
-.rescue-meter-head strong{font-family:var(--display);font-size:17px;font-weight:800;color:var(--green)}
+.rescue-meter-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink2);line-height:1.3}
+.rescue-meter-head strong{font-family:var(--display);font-size:13px;font-weight:800;color:var(--green);flex:none;white-space:nowrap}
 .panic-calc{margin:20px 0 24px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
 .panic-calc-head h3{margin:4px 0 0;font-size:19px}
 .panic-calc-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
@@ -477,19 +482,26 @@ body.minimal-chrome main{flex:1 0 auto;display:flex;flex-direction:column}
 .panic-calc-out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:11px 13px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
 .panic-calc-out strong{display:block;font-family:var(--display);font-size:15px;color:var(--ink);margin-top:2px}
 .panic-calc-out .panic-big{font-size:18px;color:var(--green)}
+.rescue-fine{margin:0;font-size:11px;line-height:1.32}
 @media(max-width:600px){
-  .rescue-card{padding:11px 12px;gap:8px}
-  .rescue-alert{padding:8px 10px;gap:9px}
-  .rescue-alert-ico{width:32px;height:32px}
-  .rescue-alert-copy strong{font-size:13.5px}
-  .rescue-alert-copy span{font-size:11.5px}
-  .rescue-tab{padding:8px 5px;min-height:36px;font-size:11.5px}
-  .rescue-visual{padding:9px;gap:7px}
-  .rescue-shot{padding:8px 9px}
-  .rescue-shot strong{font-size:12.5px}
-  .rescue-shot span:last-child{font-size:10.5px}
-  .rescue-meter-head strong{font-size:15px}
+  .rescue-card{padding:9px 11px;gap:6px}
+  .rescue-alert{padding:7px 9px;gap:8px}
+  .rescue-alert-ico{width:30px;height:30px}
+  .rescue-alert-copy strong{font-size:13px}
+  .rescue-alert-copy span{font-size:11px;line-height:1.25}
+  .rescue-tab{padding:7px 5px;min-height:34px;font-size:11px}
+  .rescue-visual{padding:7px 9px;gap:5px}
+  .rescue-shot{padding:6px 8px;gap:2px}
+  .rescue-shot strong{font-size:12px}
+  .rescue-shot span:last-child{font-size:10px;line-height:1.22}
+  .rescue-badge{font-size:9.5px;padding:2px 7px;margin-bottom:1px}
+  .rescue-meter{gap:4px}
+  .rescue-meter-head{font-size:10.5px;line-height:1.22}
+  .rescue-meter-head strong{font-size:11.5px}
+  .rescue-card .quiz-metrics{padding-top:4px;gap:5px}
+  .rescue-card .quiz-m-val{font-size:12.5px}
   #rescueStoreCta{min-height:44px;padding:10px 14px;font-size:14.5px}
+  .rescue-fine{font-size:10px;line-height:1.24}
   .panic-calc-out{grid-template-columns:1fr;gap:8px}
 }
 
