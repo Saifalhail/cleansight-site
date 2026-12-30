@@ -69,21 +69,25 @@
   var cleanSlug = function (val, maxLen) {
     return String(val || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, maxLen || 24).replace(/_+$/g, '');
   };
-  var fitContSlug = function (val, maxLen) {
+  var cleanMetaSlug = function (val, maxLen) {
+    return String(val || '').trim().replace(/[^a-zA-Z0-9_.-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, maxLen || 64).replace(/_+$/g, '');
+  };
+  var fitSlug = function (val, maxLen) {
     var lim = maxLen || 23;
     var norm = String(val || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
     if (!norm || norm.length <= lim) return norm;
     var parts = norm.split('_').filter(Boolean);
+    var maxTail = Math.min(8, Math.max(4, Math.floor(lim / 2)));
     var tail = '';
     if (parts.length >= 2 && parts[parts.length - 1].length <= 3 && parts[parts.length - 2].length <= 4) {
       var cand2 = '_' + parts[parts.length - 2] + '_' + parts[parts.length - 1];
-      if (cand2.length <= 8) tail = cand2;
+      if (cand2.length <= maxTail) tail = cand2;
     }
-    if (!tail && parts.length >= 1 && parts[parts.length - 1].length <= 6) {
+    if (!tail && parts.length >= 1 && parts[parts.length - 1].length <= Math.min(6, maxTail - 1)) {
       tail = '_' + parts[parts.length - 1];
     }
     if (!tail) {
-      tail = '_' + norm.slice(-5).replace(/^_+/, '');
+      tail = '_' + norm.slice(-Math.min(5, maxTail - 1)).replace(/^_+/, '');
     }
     var headLen = Math.max(1, lim - tail.length);
     var head = norm.slice(0, headLen).replace(/_+$/g, '');
@@ -91,9 +95,9 @@
   };
   if (pageAttr.utm_source || pageAttr.utm_campaign) {
     var srcSlug = cleanSlug(pageAttr.utm_source, 16);
-    var campSlug = cleanSlug(pageAttr.utm_campaign, 14);
-    var campFullSlug = cleanSlug(pageAttr.utm_campaign, 22);
-    var contSlug = fitContSlug(pageAttr.utm_content, 23);
+    var campSlug = fitSlug(pageAttr.utm_campaign, 14);
+    var campFullSlug = fitSlug(pageAttr.utm_campaign, 22);
+    var contSlug = fitSlug(pageAttr.utm_content, 23);
     if (srcSlug || campSlug) {
       var rewriteStoreLinks = function () {
         document.querySelectorAll('a[href*="apps.apple.com/app/apple-store/"]').forEach(function (a) {
@@ -164,21 +168,24 @@
     safeStore(window.sessionStorage, 'set', CS_CID_KEY, cid);
     return cid;
   };
+  var consentSyncHandlers = [];
   var cookieDomainSuffix = /(^|\.)cleansight\.ai$/i.test(window.location.hostname || '') ? ';domain=.cleansight.ai' : '';
+  var cookieSecureSuffix = window.location.protocol === 'https:' ? ';Secure' : '';
   var getMetaIds = function () {
+    if (!analyticsActive) return { fbc: '', fbp: '' };
     var fbc = readCookie('_fbc');
     if (pageAttr.fbclid) {
       var fc = String(pageAttr.fbclid).slice(0, 500);
       var candidate = 'fb.1.' + Date.now() + '.' + fc;
       if (!fbc || fbc.split('.').slice(3).join('.') !== fc) {
         fbc = candidate;
-        try { document.cookie = '_fbc=' + encodeURIComponent(fbc) + ';path=/;max-age=7776000;SameSite=Lax' + cookieDomainSuffix; } catch (_) {}
+        try { document.cookie = '_fbc=' + encodeURIComponent(fbc) + ';path=/;max-age=7776000;SameSite=Lax' + cookieDomainSuffix + cookieSecureSuffix; } catch (_) {}
       }
     }
     var fbp = readCookie('_fbp');
     if (!fbp) {
       fbp = 'fb.1.' + Date.now() + '.' + Math.floor(1e9 + Math.random() * 9e9);
-      try { document.cookie = '_fbp=' + encodeURIComponent(fbp) + ';path=/;max-age=7776000;SameSite=Lax' + cookieDomainSuffix; } catch (_) {}
+      try { document.cookie = '_fbp=' + encodeURIComponent(fbp) + ';path=/;max-age=7776000;SameSite=Lax' + cookieDomainSuffix + cookieSecureSuffix; } catch (_) {}
     }
     return { fbc: fbc, fbp: fbp };
   };
@@ -186,22 +193,25 @@
   var buildRcWebCheckoutUrl = function (opts) {
     try {
       var u = new URL(RC_WEB_CHECKOUT_URL);
-      var ids = getMetaIds();
+      var ids = analyticsActive ? getMetaIds() : { fbc: '', fbp: '' };
       if (pageAttr.utm_source) {
         u.searchParams.set('utm_source', pageAttr.utm_source);
-        u.searchParams.set('metadata[utm_source]', cleanSlug(pageAttr.utm_source, 64));
+        var metaSrc = cleanMetaSlug(pageAttr.utm_source, 64);
+        if (metaSrc) u.searchParams.set('metadata[utm_source]', metaSrc);
       }
       if (pageAttr.utm_medium) u.searchParams.set('utm_medium', pageAttr.utm_medium);
       if (pageAttr.utm_campaign) {
         u.searchParams.set('utm_campaign', pageAttr.utm_campaign);
-        u.searchParams.set('metadata[utm_campaign]', cleanSlug(pageAttr.utm_campaign, 64));
+        var metaCamp = cleanMetaSlug(pageAttr.utm_campaign, 64);
+        if (metaCamp) u.searchParams.set('metadata[utm_campaign]', metaCamp);
       }
       if (pageAttr.utm_content) {
         u.searchParams.set('utm_content', pageAttr.utm_content);
-        u.searchParams.set('metadata[utm_content]', cleanSlug(pageAttr.utm_content, 64));
+        var metaCont = cleanMetaSlug(pageAttr.utm_content, 64);
+        if (metaCont) u.searchParams.set('metadata[utm_content]', metaCont);
       }
-      if (ids.fbc) u.searchParams.set('metadata[fbc]', ids.fbc);
-      if (ids.fbp) u.searchParams.set('metadata[fbp]', ids.fbp);
+      if (analyticsActive && ids.fbc) u.searchParams.set('metadata[fbc]', ids.fbc);
+      if (analyticsActive && ids.fbp) u.searchParams.set('metadata[fbp]', ids.fbp);
       if (pageAttr.gclid) u.searchParams.set('metadata[gclid]', pageAttr.gclid);
       if (pageAttr.rdt_cid) u.searchParams.set('metadata[rdt_cid]', pageAttr.rdt_cid);
       u.searchParams.set('metadata[cs_cid]', getClickId());
@@ -218,7 +228,7 @@
     return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
   };
   var sendMetaCapi = function (eventName, eventId, customData) {
-    if (!metaCapiUrl || !eventName || !eventId) return;
+    if (!analyticsActive || !metaCapiUrl || !eventName || !eventId) return;
     try {
       var ids = getMetaIds();
       var payload = {
@@ -238,18 +248,20 @@
       }
       if (eventName === 'InitiateCheckout' || eventName === 'Lead') {
         if (pageAttr.utm_campaign) {
-          var capiCamp = cleanSlug(pageAttr.utm_campaign, 64);
+          var capiCamp = cleanMetaSlug(pageAttr.utm_campaign, 64);
           if (capiCamp) payload.utm_campaign = capiCamp;
         }
         if (pageAttr.utm_content) {
-          var capiCont = cleanSlug(pageAttr.utm_content, 64);
+          var capiCont = cleanMetaSlug(pageAttr.utm_content, 64);
           if (capiCont) payload.utm_content = capiCont;
         }
       }
       var serialized = JSON.stringify(payload);
+      var sent = false;
       if (navigator.sendBeacon) {
-        navigator.sendBeacon(metaCapiUrl, serialized);
-      } else if (typeof window.fetch === 'function') {
+        try { sent = !!navigator.sendBeacon(metaCapiUrl, serialized); } catch (_) { sent = false; }
+      }
+      if (!sent && typeof window.fetch === 'function') {
         window.fetch(metaCapiUrl, { method: 'POST', mode: 'cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: serialized }).catch(function () {});
       }
     } catch (_) {}
@@ -325,15 +337,15 @@
       if (isUpdate) {
         window.gtag('consent', 'update', {
           analytics_storage: 'granted',
-          ad_storage: 'denied',
-          ad_user_data: 'denied',
+          ad_storage: 'granted',
+          ad_user_data: 'granted',
           ad_personalization: 'denied'
         });
       } else {
         window.gtag('consent', 'default', {
           analytics_storage: 'granted',
-          ad_storage: 'denied',
-          ad_user_data: 'denied',
+          ad_storage: 'granted',
+          ad_user_data: 'granted',
           ad_personalization: 'denied'
         });
       }
@@ -352,6 +364,9 @@
       }
       loadMetaPixel();
       loadRedditPixel();
+    }
+    for (var hi = 0; hi < consentSyncHandlers.length; hi++) {
+      try { consentSyncHandlers[hi](); } catch (_) {}
     }
   };
   var trackEvent = function (name, params) {
@@ -414,8 +429,8 @@
     bar.className = 'cs-consent';
     bar.setAttribute('aria-label', isArUi ? 'تفضيلات ملفات الارتباط' : 'Cookie preferences');
     bar.innerHTML = isArUi
-      ? '<p>نستخدم إحصائيات مجهولة لتحسين الموقع. <a href="/cookies/">التفاصيل</a></p><div class="cs-consent-actions"><button type="button" class="cs-cbtn" id="csConsentReject">رفض</button><button type="button" class="cs-cbtn" id="csConsentAccept">قبول</button></div>'
-      : '<p>Anonymous analytics only to improve this site. <a href="/cookies/">Details</a></p><div class="cs-consent-actions"><button type="button" class="cs-cbtn" id="csConsentReject">Reject</button><button type="button" class="cs-cbtn" id="csConsentAccept">Accept</button></div>';
+      ? '<p>نستخدم ملفات ارتباط للإحصائيات وقياس الحملات لتحسين الموقع. <a href="/cookies/">التفاصيل</a></p><div class="cs-consent-actions"><button type="button" class="cs-cbtn" id="csConsentReject">رفض</button><button type="button" class="cs-cbtn" id="csConsentAccept">قبول</button></div>'
+      : '<p>Analytics and ad measurement cookies help improve this site and campaigns. <a href="/cookies/">Details</a></p><div class="cs-consent-actions"><button type="button" class="cs-cbtn" id="csConsentReject">Reject</button><button type="button" class="cs-cbtn" id="csConsentAccept">Accept</button></div>';
     document.body.appendChild(bar);
     var close = function () { if (bar.parentNode) bar.parentNode.removeChild(bar); };
     bar.querySelector('#csConsentAccept').addEventListener('click', function () {
@@ -569,14 +584,80 @@
     });
   }
 
+  // Shared clipboard copy helper with WKWebView textarea + execCommand fallback.
+  // Only reports success when copy actually succeeds; otherwise cleanly selects the code text.
+  var copyTextWithFallback = function (text, fallbackSelectEl, onResult) {
+    var runFallback = function () {
+      var ok = false;
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '0';
+        ta.style.opacity = '0';
+        ta.style.fontSize = '16px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, text.length);
+        ok = !!(document.execCommand && document.execCommand('copy'));
+        ta.remove();
+      } catch (_) {
+        ok = false;
+      }
+      if (!ok && fallbackSelectEl && window.getSelection && document.createRange) {
+        try {
+          var range = document.createRange();
+          range.selectNodeContents(fallbackSelectEl);
+          var sel = window.getSelection();
+          if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+        } catch (_) {}
+      }
+      if (typeof onResult === 'function') onResult(ok);
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        var p = navigator.clipboard.writeText(text);
+        if (p && typeof p.then === 'function') {
+          p.then(function () { if (typeof onResult === 'function') onResult(true); }, runFallback);
+          return;
+        }
+      } catch (_) {}
+    }
+    runFallback();
+  };
+
   // Sticky download bar on phones: hidden while hero/close button is on screen,
   // or shown after 180px scroll on SEO guides & free-tool pages.
+  // Always auto-hides when a form field has focus or the software keyboard shrinks visualViewport.
   var bar = document.getElementById('stickyCta');
   var heroCta = document.getElementById('heroCta');
   var closeCta = document.getElementById('closeCta');
   if (bar) {
     var link = bar.querySelector('a');
-    var setBar = function (show) {
+    var barWanted = false;
+    var isKeyboardOpen = function () {
+      var ae = document.activeElement;
+      if (ae && ae.tagName) {
+        var tag = ae.tagName.toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || ae.isContentEditable) return true;
+      }
+      try {
+        if (window.visualViewport && window.innerHeight > 0 && window.visualViewport.height < window.innerHeight * 0.78) {
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    };
+    var applyBar = function () {
+      var kbd = isKeyboardOpen();
+      var show = barWanted && !kbd;
+      bar.classList.toggle('is-kbd-hidden', kbd);
       bar.classList.toggle('show', show);
       var cBar = document.getElementById('csConsentBar');
       if (cBar) cBar.classList.toggle('lifted', show);
@@ -584,6 +665,16 @@
         if (show) link.removeAttribute('tabindex'); else link.setAttribute('tabindex', '-1');
       }
     };
+    var setBar = function (show) {
+      barWanted = !!show;
+      applyBar();
+    };
+    document.addEventListener('focusin', applyBar);
+    document.addEventListener('focusout', function () { window.setTimeout(applyBar, 0); });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', applyBar);
+      window.visualViewport.addEventListener('scroll', applyBar);
+    }
     if (heroCta && hasIO) {
       var onScreen = { hero: true, close: false };
       var update = function () { setBar(!onScreen.hero && !onScreen.close); };
@@ -986,15 +1077,15 @@
       'unpaid customs fee', 'delivery attempt failed', 'package is held at warehouse',
       'unable to deliver your parcel', 'unpaid toll balance', 'claim your prize',
       'urgent action required to avoid suspension', 'verify your apple id immediately'
-    ];
-    var actionReq = ['click here', 'tap here', 'verify now', 'update now', 'pay now', 'اضغط هنا', 'حدث بياناتك', 'تفعيل الحساب', 'سدد الرسوم', 'اكد هويتك'];
+    ].map(normalizeText);
+    var actionReq = ['click here', 'tap here', 'verify now', 'update now', 'pay now', 'اضغط هنا', 'حدث بياناتك', 'تفعيل الحساب', 'سدد الرسوم', 'اكد هويتك'].map(normalizeText);
     var impersonation = [
       'aramex', 'smsa', 'dhl', 'fedex', 'usps', 'royal mail', 'evri', 'post office',
       'absher', 'nafath', 'mada', 'alrajhi', 'snb', 'stc pay', 'qnb', 'emirates nbd',
       'ارامكس', 'سمسا', 'سبل', 'البريد السعودي', 'ابشر', 'نفاذ', 'مدى', 'الراجحي', 'الاهلي', 'بنك'
-    ];
-    var credLures = ['enter your otp', 'share your code', 'confirm your pin', 'update billing details', 'ادخل رمز التحقق', 'تحديث بيانات الدفع', 'كلمة المرور', 'الرقم السري'];
-    var promoTerms = ['reply stop to opt out', 'text stop to unsubscribe', 'use promo code', 'limited time offer', 'flash sale', '% off today', 'للالغاء ارسل', 'كود الخصم', 'عرض لفترة محدودة', 'تخفيضات حتى'];
+    ].map(normalizeText);
+    var credLures = ['enter your otp', 'share your code', 'confirm your pin', 'update billing details', 'ادخل رمز التحقق', 'تحديث بيانات الدفع', 'كلمة المرور', 'الرقم السري'].map(normalizeText);
+    var promoTerms = ['reply stop to opt out', 'text stop to unsubscribe', 'use promo code', 'limited time offer', 'flash sale', '% off today', 'للالغاء ارسل', 'كود الخصم', 'عرض لفترة محدودة', 'تخفيضات حتى'].map(normalizeText);
     var hasAny = function (list, s) { return list.some(function (p) { return s.indexOf(p) !== -1; }); };
 
     var inspectSms = function (raw) {
@@ -1160,6 +1251,7 @@
         if (fb && defaultAppStoreHref) fb.setAttribute('href', defaultAppStoreHref);
       }
     };
+    consentSyncHandlers.push(syncCheckoutMode);
 
     // Live Dec 28 App Store Connect storefront prices + official Apple iCloud+ monthly tiers.
     var QUIZ_STORES = {
@@ -1209,7 +1301,11 @@
     };
     var LRI_ICLOUD = '\u2066iCloud+\u2069';
     var LRI_CS = '\u2066CleanSight\u2069';
+    var quizCurrSelect = document.getElementById('quizCurrencySelect');
     var syncCurrencyPills = function () {
+      if (quizCurrSelect && quizCurrSelect.value !== activeStore) {
+        quizCurrSelect.value = activeStore;
+      }
       quizApp.querySelectorAll('.quiz-curr-pill').forEach(function (p) {
         var isCur = p.getAttribute('data-store') === activeStore;
         p.classList.toggle('is-active', isCur);
@@ -1422,6 +1518,15 @@
         showStep('1');
       });
     });
+    if (quizCurrSelect) {
+      quizCurrSelect.addEventListener('change', function () {
+        var nextStore = quizCurrSelect.value;
+        if (!nextStore || !QUIZ_STORES[nextStore] || nextStore === activeStore) return;
+        activeStore = nextStore;
+        renderVerdict(false);
+        trackEvent('web_tool_used', { tool_name: 'web2app_quiz', action: 'currency_' + nextStore.toLowerCase() });
+      });
+    }
     quizApp.querySelectorAll('.quiz-curr-pill').forEach(function (pill) {
       pill.addEventListener('click', function () {
         var nextStore = pill.getAttribute('data-store');
@@ -1434,36 +1539,19 @@
     var copyBtn = document.getElementById('quizCopyCodeBtn');
     if (copyBtn) {
       var copyResetTimer = null;
+      var quizCodeEl = document.getElementById('quizPromoCode');
       copyBtn.addEventListener('click', function () {
-        var codeText = 'DEALS2027';
-        var markCopied = function () {
-          copyBtn.textContent = isArQ ? 'تم النسخ' : 'Copied';
-          copyBtn.classList.add('is-copied');
-          if (copyResetTimer) window.clearTimeout(copyResetTimer);
-          copyResetTimer = window.setTimeout(function () {
-            copyBtn.textContent = isArQ ? 'نسخ' : 'Copy';
-            copyBtn.classList.remove('is-copied');
-          }, 2000);
-        };
-        var fallbackCopy = function () {
-          try {
-            var ta = document.createElement('textarea');
-            ta.value = codeText;
-            ta.setAttribute('readonly', '');
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            ta.remove();
-          } catch (_) {}
-        };
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-          navigator.clipboard.writeText(codeText).catch(fallbackCopy);
-        } else {
-          fallbackCopy();
-        }
-        markCopied();
+        copyTextWithFallback('DEALS2027', quizCodeEl, function (ok) {
+          if (ok) {
+            copyBtn.textContent = isArQ ? 'تم النسخ' : 'Copied';
+            copyBtn.classList.add('is-copied');
+            if (copyResetTimer) window.clearTimeout(copyResetTimer);
+            copyResetTimer = window.setTimeout(function () {
+              copyBtn.textContent = isArQ ? 'نسخ' : 'Copy';
+              copyBtn.classList.remove('is-copied');
+            }, 2000);
+          }
+        });
         trackEvent('web_tool_used', { tool_name: 'web2app_quiz', action: 'copy_deals2027' });
       });
     }
@@ -1493,13 +1581,13 @@
       SA: { enSym: 'SAR ', arSym: ' ر.س', arAfter: true, annual: 99.99, lifetime: 149.99 }
     };
     var R_HOGS = isArR ? {
-      dupes: { keepT: 'اللقطة الأوضح تلقائيًا', keepS: 'تحليل 100% على جهازك', remT: 'النسخ الإضافية', remS: 'تبقى 30 يومًا بالمحذوفة مؤخرًا', tag: 'فحص 30 ث', pct: 74 },
-      videos: { keepT: 'نفس الذكريات بجودة HEVC', keepS: 'معاينة قبل وبعد الضغط', remT: 'فيديوهات 4K الضخمة', remS: 'ضغط محلي بالكامل على الآيفون', tag: 'ضغط محلي', pct: 88 },
-      whatsapp: { keepT: 'المحادثات والإيصالات المهمة', keepS: 'حفظ الإيصالات في ألبوم خاص', remT: 'لقطات مكررة ووسائط قديمة', remS: 'مع فحص البطاقات والهويات محليًا', tag: 'فحص محلي', pct: 64 }
+      dupes: { keepT: 'اللقطة الأوضح تلقائيًا', keepS: 'تحليل 100% على جهازك', remT: 'النسخ الإضافية', remS: 'تبقى 30 يومًا بالمحذوفة مؤخرًا', tag: 'فحص 30 ث', pct: 74, keepImg: '/assets/media/v11-rescue-keep-dupes-ar.webp', remImg: '/assets/media/v11-rescue-rem-dupes-ar.webp' },
+      videos: { keepT: 'نفس الذكريات بجودة HEVC', keepS: 'معاينة قبل وبعد الضغط', remT: 'فيديوهات 4K الضخمة', remS: 'ضغط محلي بالكامل على الآيفون', tag: 'ضغط محلي', pct: 88, keepImg: '/assets/media/v11-rescue-keep-videos.webp', remImg: '/assets/media/v11-rescue-rem-videos.webp' },
+      whatsapp: { keepT: 'المحادثات والإيصالات المهمة', keepS: 'حفظ الإيصالات في ألبوم خاص', remT: 'لقطات مكررة ووسائط قديمة', remS: 'مع فحص البطاقات والهويات محليًا', tag: 'فحص محلي', pct: 64, keepImg: '/assets/media/v11-rescue-keep-whatsapp.webp', remImg: '/assets/media/v11-rescue-rem-whatsapp.webp' }
     } : {
-      dupes: { keepT: 'Sharpest Original', keepS: 'Auto-picked on-device', remT: 'Extra Copies', remS: '30-day Recently Deleted', tag: '30s Scan', pct: 74 },
-      videos: { keepT: 'Crisp HEVC Video', keepS: 'Original vs. Compressed preview', remT: 'Oversized 4K Originals', remS: 'Re-encoded locally on iPhone', tag: 'HEVC Local', pct: 88 },
-      whatsapp: { keepT: 'Saved Chats & Receipts', keepS: 'Auto-files receipts & tickets', remT: 'Old Memes & OTP Captures', remS: 'Plus local ID/card Privacy Scan', tag: 'Local OCR', pct: 64 }
+      dupes: { keepT: 'Sharpest Original', keepS: 'Auto-picked on-device', remT: 'Extra Copies', remS: '30-day Recently Deleted', tag: '30s Scan', pct: 74, keepImg: '/assets/media/v11-rescue-keep-dupes-en.webp', remImg: '/assets/media/v11-rescue-rem-dupes-en.webp' },
+      videos: { keepT: 'Crisp HEVC Video', keepS: 'Original vs. Compressed preview', remT: 'Oversized 4K Originals', remS: 'Re-encoded locally on iPhone', tag: 'HEVC Local', pct: 88, keepImg: '/assets/media/v11-rescue-keep-videos.webp', remImg: '/assets/media/v11-rescue-rem-videos.webp' },
+      whatsapp: { keepT: 'Saved Chats & Receipts', keepS: 'Auto-files receipts & tickets', remT: 'Old Memes & OTP Captures', remS: 'Plus local ID/card Privacy Scan', tag: 'Local OCR', pct: 64, keepImg: '/assets/media/v11-rescue-keep-whatsapp.webp', remImg: '/assets/media/v11-rescue-rem-whatsapp.webp' }
     };
     var R_WEB_CHECKOUT_DEFAULT = false;
     var isRWebCheckout = function () {
@@ -1571,6 +1659,8 @@
         chip.innerHTML = '<span class="quiz-code-text">' + lbl + '</span><a class="quiz-copy-btn" id="rescueAppStoreFallback" data-track="rescue_appstore_fallback" href="' + rDefaultHref + '">' + lnk + '</a>';
       }
     };
+    consentSyncHandlers.push(syncRescueCheckout);
+    var rCurrSelect = document.getElementById('rescueCurrencySelect');
     var renderRescue = function () {
       var h = R_HOGS[rHog] || R_HOGS.dupes;
       var cfg = R_STORES[rWebMode ? 'US' : rStore] || R_STORES.US;
@@ -1581,6 +1671,8 @@
       var ks = document.getElementById('rescueKeepSub');
       var rt = document.getElementById('rescueRemTitle');
       var rs = document.getElementById('rescueRemSub');
+      var ki = document.getElementById('rescueKeepImg');
+      var ri = document.getElementById('rescueRemImg');
       var gb = document.getElementById('rescueGbOut');
       var bar = document.getElementById('rescueBarFill');
       var pl = document.getElementById('rescuePlanLabel');
@@ -1591,6 +1683,8 @@
       if (ks) ks.textContent = h.keepS;
       if (rt) rt.textContent = h.remT;
       if (rs) rs.textContent = h.remS;
+      if (ki && h.keepImg) ki.setAttribute('src', h.keepImg);
+      if (ri && h.remImg) ri.setAttribute('src', h.remImg);
       if (gb) gb.textContent = h.tag;
       if (bar) bar.style.width = h.pct + '%';
       if (rWebMode) {
@@ -1617,6 +1711,9 @@
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      if (rCurrSelect && rCurrSelect.value !== rStore) {
+        rCurrSelect.value = rStore;
+      }
       rescueApp.querySelectorAll('.quiz-curr-pill').forEach(function (p) {
         var on = p.getAttribute('data-store') === rStore;
         p.classList.toggle('is-active', on);
@@ -1631,6 +1728,15 @@
         trackEvent('web_tool_used', { tool_name: 'web2app_rescue', action: 'hog_' + rHog });
       });
     });
+    if (rCurrSelect) {
+      rCurrSelect.addEventListener('change', function () {
+        var s = rCurrSelect.value;
+        if (!s || !R_STORES[s] || s === rStore) return;
+        rStore = s;
+        renderRescue();
+        trackEvent('web_tool_used', { tool_name: 'web2app_rescue', action: 'currency_' + s.toLowerCase() });
+      });
+    }
     rescueApp.querySelectorAll('.quiz-curr-pill').forEach(function (p) {
       p.addEventListener('click', function () {
         var s = p.getAttribute('data-store');
@@ -1642,14 +1748,20 @@
     });
     var rCopy = document.getElementById('rescueCopyBtn');
     if (rCopy) {
+      var rCopyResetTimer = null;
+      var rescueCodeEl = document.getElementById('rescuePromoCode');
       rCopy.addEventListener('click', function () {
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('DEALS2027').catch(function () {});
-        rCopy.textContent = isArR ? 'تم النسخ' : 'Copied';
-        rCopy.classList.add('is-copied');
-        window.setTimeout(function () {
-          rCopy.textContent = isArR ? 'نسخ' : 'Copy';
-          rCopy.classList.remove('is-copied');
-        }, 2000);
+        copyTextWithFallback('DEALS2027', rescueCodeEl, function (ok) {
+          if (ok) {
+            rCopy.textContent = isArR ? 'تم النسخ' : 'Copied';
+            rCopy.classList.add('is-copied');
+            if (rCopyResetTimer) window.clearTimeout(rCopyResetTimer);
+            rCopyResetTimer = window.setTimeout(function () {
+              rCopy.textContent = isArR ? 'نسخ' : 'Copy';
+              rCopy.classList.remove('is-copied');
+            }, 2000);
+          }
+        });
         trackEvent('web_tool_used', { tool_name: 'web2app_rescue', action: 'copy_deals2027' });
       });
     }

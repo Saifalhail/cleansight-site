@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://www.redditstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://alb.reddit.com https://events.redditmedia.com; media-src 'self' blob:; connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://connect.facebook.net https://www.facebook.com https://www.redditstatic.com https://alb.reddit.com https://events.redditmedia.com https://admin.cleansight.ai https://pay.rev.cat https://api.pwnedpasswords.com; form-action 'self' https://pay.rev.cat; base-uri 'self'; object-src 'none'">
   <meta name="description" content="بضغطتين فقط احسب توفيرك خلال 5 سنوات مقابل iCloud+ وجهّز خطة تنظيف وحماية محلية حتى 6 أجهزة عائلية.">
-  <meta name="theme-color" content="#D3DCEC">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#D3DCEC">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0B1A">
   <meta name="apple-itunes-app" content="app-id=6814124358, app-argument=https://cleansight.ai/ar/quiz/">
   <link rel="canonical" href="https://cleansight.ai/ar/quiz/">
   <link rel="alternate" hreflang="en" href="https://cleansight.ai/quiz/">
@@ -26,8 +28,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/site.css?v=4eaa746ac2">
-  <script>(function(){try{var p="2268130417419040",c="https://admin.cleansight.ai/api/meta-event",rp="a2_k9ei0hsqe0fa";var sp=new URLSearchParams(location.search),r=sp.get("cs_region");var eea={"Europe/London":1,"Europe/Belfast":1,"Europe/Jersey":1,"Europe/Guernsey":1,"Europe/Isle_of_Man":1,"Europe/Dublin":1,"Europe/Paris":1,"Europe/Berlin":1,"Europe/Busingen":1,"Europe/Madrid":1,"Europe/Rome":1,"Europe/Amsterdam":1,"Europe/Brussels":1,"Europe/Vienna":1,"Europe/Zurich":1,"Europe/Stockholm":1,"Europe/Oslo":1,"Europe/Copenhagen":1,"Europe/Helsinki":1,"Europe/Warsaw":1,"Europe/Prague":1,"Europe/Budapest":1,"Europe/Athens":1,"Europe/Lisbon":1,"Europe/Bucharest":1,"Europe/Sofia":1,"Europe/Zagreb":1,"Europe/Bratislava":1,"Europe/Ljubljana":1,"Europe/Tallinn":1,"Europe/Riga":1,"Europe/Vilnius":1,"Europe/Luxembourg":1,"Europe/Malta":1,"Europe/Nicosia":1,"Europe/Vaduz":1,"Atlantic/Reykjavik":1,"Atlantic/Canary":1,"Atlantic/Madeira":1,"Atlantic/Azores":1,"Europe/Mariehamn":1,"Arctic/Longyearbyen":1};var tz=(Intl&&Intl.DateTimeFormat)?(Intl.DateTimeFormat().resolvedOptions().timeZone||""):"";var need=r==="eea"?true:(r==="row"?false:!!eea[tz]);var saved="";try{saved=localStorage.getItem("cs_analytics_consent_v1")||"";}catch(_){}if(need&&saved!=="granted")return;var cm=function(k){var m=document.cookie.match(new RegExp("(?:^|;\\s*)"+k+"=([^;]+)"));return m?decodeURIComponent(m[1]):"";};var dom=/(^|\.)cleansight\.ai$/i.test(location.hostname)?";domain=.cleansight.ai":"";var fbc=cm("_fbc"),fbclid=sp.get("fbclid");if(fbclid){var fc=fbclid.slice(0,500),nf="fb.1."+Date.now()+"."+fc;if(!fbc||fbc.split(".").slice(3).join(".")!==fc){fbc=nf;try{document.cookie="_fbc="+encodeURIComponent(fbc)+";path=/;max-age=7776000;SameSite=Lax"+dom;}catch(_){}}}var fbp=cm("_fbp");if(!fbp){fbp="fb.1."+Date.now()+"."+Math.floor(1e9+Math.random()*9e9);try{document.cookie="_fbp="+encodeURIComponent(fbp)+";path=/;max-age=7776000;SameSite=Lax"+dom;}catch(_){}}if(typeof window.fbq!=="function"){var n=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments);};n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];window.fbq=n;if(!window._fbq)window._fbq=n;}var s=document.createElement("script");s.async=!0;s.src="https://connect.facebook.net/en_US/fbevents.js";document.head.appendChild(s);var id="pv_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10);window.__csFbBoot={pixelId:p,pvId:id};window.fbq("init",p);window.fbq("track","PageView",{},{eventID:id});var body={event_name:"PageView",event_id:id,event_source_url:"https://cleansight.ai"+(location.pathname||"/")};if(fbc)body.fbc=fbc;if(fbp)body.fbp=fbp;if(navigator.sendBeacon)navigator.sendBeacon(c,JSON.stringify(body));if(typeof window.rdt!=="function"){var q=window.rdt=function(){q.sendEvent?q.sendEvent.apply(q,arguments):q.callQueue.push(arguments);};q.callQueue=[];}var rs=document.createElement("script");rs.async=!0;rs.src="https://www.redditstatic.com/ads/pixel.js?pixel_id="+rp;document.head.appendChild(rs);var rid="rpv_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10);window.__csRdtBoot={pixelId:rp,pvId:rid};window.rdt("init",rp);window.rdt("track","PageVisit",{conversionId:rid});}catch(_){}})();</script>
+  <link rel="stylesheet" href="/assets/site.css?v=2e028c5e70">
+  <script>(function(){try{var p="2268130417419040",c="https://admin.cleansight.ai/api/meta-event",rp="a2_k9ei0hsqe0fa";var sp=new URLSearchParams(location.search),r=sp.get("cs_region");var eea={"Europe/London":1,"Europe/Belfast":1,"Europe/Jersey":1,"Europe/Guernsey":1,"Europe/Isle_of_Man":1,"Europe/Dublin":1,"Europe/Paris":1,"Europe/Berlin":1,"Europe/Busingen":1,"Europe/Madrid":1,"Europe/Rome":1,"Europe/Amsterdam":1,"Europe/Brussels":1,"Europe/Vienna":1,"Europe/Zurich":1,"Europe/Stockholm":1,"Europe/Oslo":1,"Europe/Copenhagen":1,"Europe/Helsinki":1,"Europe/Warsaw":1,"Europe/Prague":1,"Europe/Budapest":1,"Europe/Athens":1,"Europe/Lisbon":1,"Europe/Bucharest":1,"Europe/Sofia":1,"Europe/Zagreb":1,"Europe/Bratislava":1,"Europe/Ljubljana":1,"Europe/Tallinn":1,"Europe/Riga":1,"Europe/Vilnius":1,"Europe/Luxembourg":1,"Europe/Malta":1,"Europe/Nicosia":1,"Europe/Vaduz":1,"Atlantic/Reykjavik":1,"Atlantic/Canary":1,"Atlantic/Madeira":1,"Atlantic/Azores":1,"Europe/Mariehamn":1,"Arctic/Longyearbyen":1};var tz=(Intl&&Intl.DateTimeFormat)?(Intl.DateTimeFormat().resolvedOptions().timeZone||""):"";var need=r==="eea"?true:(r==="row"?false:!!eea[tz]);var saved="";try{saved=localStorage.getItem("cs_analytics_consent_v1")||"";}catch(_){}if(need&&saved!=="granted")return;var cm=function(k){var m=document.cookie.match(new RegExp("(?:^|;\\s*)"+k+"=([^;]+)"));return m?decodeURIComponent(m[1]):"";};var dom=/(^|\.)cleansight\.ai$/i.test(location.hostname)?";domain=.cleansight.ai":"";var sec=location.protocol==="https:"?";Secure":"";var fbc=cm("_fbc"),fbclid=sp.get("fbclid");if(fbclid){var fc=fbclid.slice(0,500),nf="fb.1."+Date.now()+"."+fc;if(!fbc||fbc.split(".").slice(3).join(".")!==fc){fbc=nf;try{document.cookie="_fbc="+encodeURIComponent(fbc)+";path=/;max-age=7776000;SameSite=Lax"+dom+sec;}catch(_){}}}var fbp=cm("_fbp");if(!fbp){fbp="fb.1."+Date.now()+"."+Math.floor(1e9+Math.random()*9e9);try{document.cookie="_fbp="+encodeURIComponent(fbp)+";path=/;max-age=7776000;SameSite=Lax"+dom+sec;}catch(_){}}if(typeof window.fbq!=="function"){var n=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments);};n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];window.fbq=n;if(!window._fbq)window._fbq=n;}var s=document.createElement("script");s.async=!0;s.src="https://connect.facebook.net/en_US/fbevents.js";document.head.appendChild(s);var id="pv_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10);window.__csFbBoot={pixelId:p,pvId:id};window.fbq("init",p);window.fbq("track","PageView",{},{eventID:id});var body={event_name:"PageView",event_id:id,event_source_url:"https://cleansight.ai"+(location.pathname||"/")};if(fbc)body.fbc=fbc;if(fbp)body.fbp=fbp;var ser=JSON.stringify(body);if(!(navigator.sendBeacon&&navigator.sendBeacon(c,ser))&&typeof fetch==="function"){fetch(c,{method:"POST",mode:"cors",keepalive:!0,headers:{"Content-Type":"text/plain;charset=UTF-8"},body:ser}).catch(function(){});}if(typeof window.rdt!=="function"){var q=window.rdt=function(){q.sendEvent?q.sendEvent.apply(q,arguments):q.callQueue.push(arguments);};q.callQueue=[];}var rs=document.createElement("script");rs.async=!0;rs.src="https://www.redditstatic.com/ads/pixel.js?pixel_id="+rp;document.head.appendChild(rs);var rid="rpv_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10);window.__csRdtBoot={pixelId:rp,pvId:rid};window.rdt("init",rp);window.rdt("track","PageVisit",{conversionId:rid});}catch(_){}})();</script>
 </head>
 <body class="minimal-chrome">
   <div class="aurora" aria-hidden="true"></div>
@@ -96,21 +98,21 @@
 
       <div class="quiz-step" data-step="3" hidden>
         <span id="quizProofPill" class="chip ok quiz-proof-pill">يعمل 100% محليًا · وضع الطيران · 6 أجهزة عائلية</span>
-        <h2 id="quizVerdictTitle">استعد ~15 – 30 جيجا ووفّر 469.41 د.إ مقارنة بـ 5 سنوات <span dir="ltr">iCloud+</span></h2>
+        <h2 id="quizVerdictTitle">خطتك لتفريغ المساحة والتوفير مقارنة بـ 5 سنوات <span dir="ltr">iCloud+</span></h2>
 
         <div class="tool-result quiz-result">
           <div class="quiz-compare" aria-label="مقارنة تكلفة 5 سنوات بين iCloud+ و CleanSight">
             <div class="quiz-cmp-col is-cloud">
               <div class="quiz-cmp-head">
                 <span id="quizCloudLabel"><span dir="ltr">iCloud+</span> 200 جيجا (5 سنوات)</span>
-                <strong id="quizCloudVal">719.40 د.إ</strong>
+                <strong id="quizCloudVal">—</strong>
               </div>
               <div class="quiz-cmp-track"><div id="quizCloudBar" class="quiz-cmp-fill is-cloud" style="width:100%"></div></div>
             </div>
             <div class="quiz-cmp-col is-clean">
               <div class="quiz-cmp-head">
                 <span id="quizCleanLabel"><span dir="ltr">CleanSight</span> مدى الحياة</span>
-                <strong id="quizCleanVal">249.99 د.إ</strong>
+                <strong id="quizCleanVal">—</strong>
               </div>
               <div class="quiz-cmp-track"><div id="quizCleanBar" class="quiz-cmp-fill is-clean" style="width:35%"></div></div>
             </div>
@@ -123,40 +125,43 @@
             </div>
             <div class="quiz-metric">
               <span id="quizSaveLabel" class="quiz-m-label">توفير 5 سنوات</span>
-              <strong id="quizSaveVal" class="quiz-m-val is-save">469.41 د.إ</strong>
+              <strong id="quizSaveVal" class="quiz-m-val is-save">—</strong>
             </div>
             <div class="quiz-metric">
               <span id="quizPerPhoneLabel" class="quiz-m-label">السنوي · 6 أجهزة</span>
-              <strong id="quizPerPhoneVal" class="quiz-m-val">1.81 د.إ/شهر</strong>
+              <strong id="quizPerPhoneVal" class="quiz-m-val">—</strong>
             </div>
           </div>
 
           <ul id="quizChecklist" class="scam-signals quiz-bullets"></ul>
         </div>
 
-        <div class="quiz-curr-bar" id="quizCurrencyBar" role="group" aria-label="عملة المتجر" dir="ltr">
-          <button type="button" class="quiz-curr-pill" data-store="AE" aria-pressed="false">AED</button>
-          <button type="button" class="quiz-curr-pill" data-store="QA" aria-pressed="false">QAR</button>
-          <button type="button" class="quiz-curr-pill" data-store="KW" aria-pressed="false">KW $</button>
-          <button type="button" class="quiz-curr-pill" data-store="SA" aria-pressed="false">SAR</button>
-          <button type="button" class="quiz-curr-pill" data-store="US" aria-pressed="false">USD</button>
-          <button type="button" class="quiz-curr-pill" data-store="UK" aria-pressed="false">GBP</button>
-          <button type="button" class="quiz-curr-pill" data-store="CA" aria-pressed="false">CAD</button>
-          <button type="button" class="quiz-curr-pill" data-store="AU" aria-pressed="false">AUD</button>
-          <button type="button" class="quiz-curr-pill" data-store="NZ" aria-pressed="false">NZD</button>
-        </div>
-
         <div id="quizWebTerms" class="web-checkout-terms" hidden></div>
 
         <a id="quizStoreCta" class="btn btn-primary btn-block" href="https://apps.apple.com/app/apple-store/id6814124358?pt=128189834&ct=web_ar_quiz&mt=8" data-track="quiz_appstore">ابدأ الفحص المجاني على App Store</a>
 
-        <div class="quiz-code-chip" id="quizCodeChip">
-          <span class="quiz-code-text">خصم السنة الأولى: <code id="quizPromoCode" dir="ltr">DEALS2027</code> · من «استرداد كود» داخل التطبيق</span>
-          <button type="button" class="quiz-copy-btn" id="quizCopyCodeBtn" data-track="quiz_copy_deals2027">نسخ</button>
+        <div class="quiz-util-row">
+          <div class="quiz-code-chip" id="quizCodeChip">
+            <span class="quiz-code-text">السنة الأولى: <code id="quizPromoCode" dir="ltr">DEALS2027</code> · من «استرداد كود»</span>
+            <button type="button" class="quiz-copy-btn" id="quizCopyCodeBtn" data-track="quiz_copy_deals2027">نسخ</button>
+          </div>
+          <div class="quiz-curr-bar" id="quizCurrencyBar" dir="ltr">
+            <select id="quizCurrencySelect" class="quiz-curr-select" aria-label="عملة المتجر">
+              <option value="AE">AED</option>
+              <option value="QA">QAR</option>
+              <option value="KW">KW $</option>
+              <option value="SA">SAR</option>
+              <option value="US">USD</option>
+              <option value="UK">GBP</option>
+              <option value="CA">CAD</option>
+              <option value="AU">AUD</option>
+              <option value="NZ">NZD</option>
+            </select>
+          </div>
         </div>
 
         <div class="quiz-foot-row">
-          <p id="quizFinePrint" class="fine">الفحص مجاني بالكامل. السنوي 129.99 د.إ/سنة (1.81 د.إ/شهر لكل جهاز لـ 6 أجهزة، تجربة 7 أيام) أو مدى الحياة 249.99 د.إ مرة واحدة. صورك ورسائلك لا تغادر جهازك أبدًا.</p>
+          <p id="quizFinePrint" class="fine">الفحص مجاني بالكامل. تتوفر باقات سنوية بمشاركة عائلية لـ 6 أجهزة أو مدى الحياة بعملة متجرك المحلي في App Store. صورك ورسائلك لا تغادر جهازك أبدًا.</p>
           <button type="button" class="quiz-retake-link" id="quizRestartBtn">إعادة</button>
         </div>
       </div>
@@ -170,6 +175,6 @@
       <nav aria-label="Legal"><a href="/privacy/">الخصوصية</a><a href="/terms/">الشروط</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=4eaa746ac2" defer></script>
+  <script src="/assets/site.js?v=2e028c5e70" defer></script>
 </body>
 </html>
