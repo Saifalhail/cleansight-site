@@ -290,6 +290,10 @@
             safeStore(window.sessionStorage, 'set', 'cs_meta_ic_fired_v1', '1');
             fireMetaEvent('InitiateCheckout', { content_name: 'rc_web_billing', content_category: 'web_checkout', value: 24.99, currency: 'USD' }, 'ic');
           }
+          if (!safeStore(window.sessionStorage, 'get', 'cs_meta_lead_fired_v1')) {
+            safeStore(window.sessionStorage, 'set', 'cs_meta_lead_fired_v1', '1');
+            fireMetaEvent('Lead', { content_name: payload.track_id || 'web_checkout', content_category: 'web_checkout' }, 'ld');
+          }
         } else if (name === 'web_cta_click' && (payload.cta_target === 'app_store' || payload.cta_target === 'offer_code')) {
           if (!safeStore(window.sessionStorage, 'get', 'cs_meta_lead_fired_v1')) {
             safeStore(window.sessionStorage, 'set', 'cs_meta_lead_fired_v1', '1');
@@ -1000,9 +1004,8 @@
     var qAnswers = { pain: 'storage', size: 'medium' };
     var currentStep = '1';
     var calcTimer = null;
-    // Flip WEB_CHECKOUT_DEFAULT to true once v1.2.1 (rc-8ee12fb54e redemption) is live on App Store.
-    // Previewable immediately with ?checkout=web for end-to-end Apple Pay & CAPI verification.
-    var WEB_CHECKOUT_DEFAULT = false;
+    // Pre-Approval #4 executed 30 Dec 2026: v1.2.1 (rc-8ee12fb54e redemption) is LIVE on App Store!
+    var WEB_CHECKOUT_DEFAULT = true;
     var WEB_CHECKOUT_URL = 'https://pay.rev.cat/rjczhqvtbcxdxecw/';
     var isWebCheckoutMode = function () {
       try {
@@ -1365,7 +1368,7 @@
     };
     var rStore = detectRescueStore();
     var rHog = 'dupes';
-    var R_WEB_CHECKOUT_DEFAULT = false;
+    var R_WEB_CHECKOUT_DEFAULT = true;
     var R_WEB_CHECKOUT_URL = 'https://pay.rev.cat/rjczhqvtbcxdxecw/';
     var isRWebCheckout = function () {
       try {
