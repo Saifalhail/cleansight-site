@@ -187,10 +187,19 @@
     try {
       var u = new URL(RC_WEB_CHECKOUT_URL);
       var ids = getMetaIds();
-      if (pageAttr.utm_source) u.searchParams.set('utm_source', pageAttr.utm_source);
+      if (pageAttr.utm_source) {
+        u.searchParams.set('utm_source', pageAttr.utm_source);
+        u.searchParams.set('metadata[utm_source]', cleanSlug(pageAttr.utm_source, 64));
+      }
       if (pageAttr.utm_medium) u.searchParams.set('utm_medium', pageAttr.utm_medium);
-      if (pageAttr.utm_campaign) u.searchParams.set('utm_campaign', pageAttr.utm_campaign);
-      if (pageAttr.utm_content) u.searchParams.set('utm_content', pageAttr.utm_content);
+      if (pageAttr.utm_campaign) {
+        u.searchParams.set('utm_campaign', pageAttr.utm_campaign);
+        u.searchParams.set('metadata[utm_campaign]', cleanSlug(pageAttr.utm_campaign, 64));
+      }
+      if (pageAttr.utm_content) {
+        u.searchParams.set('utm_content', pageAttr.utm_content);
+        u.searchParams.set('metadata[utm_content]', cleanSlug(pageAttr.utm_content, 64));
+      }
       if (ids.fbc) u.searchParams.set('metadata[fbc]', ids.fbc);
       if (ids.fbp) u.searchParams.set('metadata[fbp]', ids.fbp);
       if (pageAttr.gclid) u.searchParams.set('metadata[gclid]', pageAttr.gclid);
@@ -226,6 +235,16 @@
       if (eventName === 'InitiateCheckout') {
         payload.cs_cid = getClickId();
         if (pageAttr.rdt_cid) payload.rdt_cid = String(pageAttr.rdt_cid).slice(0, 200);
+      }
+      if (eventName === 'InitiateCheckout' || eventName === 'Lead') {
+        if (pageAttr.utm_campaign) {
+          var capiCamp = cleanSlug(pageAttr.utm_campaign, 64);
+          if (capiCamp) payload.utm_campaign = capiCamp;
+        }
+        if (pageAttr.utm_content) {
+          var capiCont = cleanSlug(pageAttr.utm_content, 64);
+          if (capiCont) payload.utm_content = capiCont;
+        }
       }
       var serialized = JSON.stringify(payload);
       if (navigator.sendBeacon) {
