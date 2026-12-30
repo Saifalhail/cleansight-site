@@ -1004,8 +1004,10 @@
     var qAnswers = { pain: 'storage', size: 'medium' };
     var currentStep = '1';
     var calcTimer = null;
-    // Pre-Approval #4 executed 30 Dec 2026: v1.2.1 (rc-8ee12fb54e redemption) is LIVE on App Store!
-    var WEB_CHECKOUT_DEFAULT = true;
+    // Pre-Approval #4 + 30 Dec Forensic Split: EN routes to RevenueCat Web Apple Pay ($2.99 7d pass) by default;
+    // AR Gulf (/ar/quiz/, /ar/rescue/) stays on native localized Arabic App Store (AED/QAR Face ID, proven $0.32/Lead)
+    // because pay.rev.cat renders English USD only. Both remain overridable via ?checkout=web or ?checkout=app.
+    var WEB_CHECKOUT_DEFAULT = !isArQ;
     var WEB_CHECKOUT_URL = 'https://pay.rev.cat/rjczhqvtbcxdxecw/';
     var isWebCheckoutMode = function () {
       try {
@@ -1368,7 +1370,7 @@
     };
     var rStore = detectRescueStore();
     var rHog = 'dupes';
-    var R_WEB_CHECKOUT_DEFAULT = true;
+    var R_WEB_CHECKOUT_DEFAULT = !isArR;
     var R_WEB_CHECKOUT_URL = 'https://pay.rev.cat/rjczhqvtbcxdxecw/';
     var isRWebCheckout = function () {
       try {
