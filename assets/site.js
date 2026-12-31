@@ -149,9 +149,8 @@
     } catch (_) { return ''; }
   };
   var CS_CID_KEY = 'cs_cid_v1';
-  var getClickId = function () {
-    var existing = safeStore(window.sessionStorage, 'get', CS_CID_KEY);
-    if (existing && /^cs_[0-9a-f]{16}$/.test(existing)) return existing;
+  var CS_EID_KEY = 'cs_eid_v1';
+  var randomHex16 = function () {
     var hex = '';
     try {
       if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
@@ -164,9 +163,22 @@
       hex = '';
       while (hex.length < 16) hex += Math.floor(Math.random() * 16).toString(16);
     }
-    var cid = 'cs_' + hex.slice(0, 16);
+    return hex.slice(0, 16);
+  };
+  var getClickId = function () {
+    var existing = safeStore(window.sessionStorage, 'get', CS_CID_KEY);
+    if (existing && /^cs_[0-9a-f]{16}$/.test(existing)) return existing;
+    var cid = 'cs_' + randomHex16();
     safeStore(window.sessionStorage, 'set', CS_CID_KEY, cid);
     return cid;
+  };
+  var getExternalId = function () {
+    if (!analyticsActive) return '';
+    var existing = safeStore(window.localStorage, 'get', CS_EID_KEY);
+    if (existing && /^cs_e_[0-9a-f]{16}$/.test(existing)) return existing;
+    var eid = 'cs_e_' + randomHex16();
+    safeStore(window.localStorage, 'set', CS_EID_KEY, eid);
+    return eid;
   };
   var consentSyncHandlers = [];
   var cookieDomainSuffix = /(^|\.)cleansight\.ai$/i.test(window.location.hostname || '') ? ';domain=.cleansight.ai' : '';
@@ -238,6 +250,8 @@
       };
       if (ids.fbc) payload.fbc = ids.fbc;
       if (ids.fbp) payload.fbp = ids.fbp;
+      var extId = getExternalId();
+      if (extId) payload.external_id = extId;
       if (customData && customData.content_name) payload.content_name = String(customData.content_name).slice(0, 64);
       if (customData && customData.content_category) payload.content_category = String(customData.content_category).slice(0, 64);
       if (customData && typeof customData.value === 'number' && isFinite(customData.value)) payload.value = customData.value;
@@ -294,7 +308,11 @@
         s.src = 'https://connect.facebook.net/en_US/fbevents.js';
         document.head.appendChild(s);
       }
-      try { window.fbq('init', metaPixelId); } catch (_) {}
+      var initEid = getExternalId();
+      try {
+        if (initEid) window.fbq('init', metaPixelId, { external_id: initEid });
+        else window.fbq('init', metaPixelId);
+      } catch (_) {}
       fireMetaEvent('PageView', null, 'pv');
     }
     var pth = window.location.pathname || '/';
@@ -1623,6 +1641,38 @@
       return cfg.enSym + num;
     };
     var rCta = document.getElementById('rescueStoreCta');
+    var isPrivacyAngle = (function () {
+      try {
+        var sp = new URLSearchParams(window.location.search || '');
+        if (sp.get('angle') === 'privacy') return true;
+      } catch (_) {}
+      var cont = String(pageAttr.utm_content || '');
+      return /ondev|priv|airplane/i.test(cont);
+    })();
+    if (isPrivacyAngle) {
+      rescueApp.setAttribute('data-angle', 'privacy');
+      var alertTitle = rescueApp.querySelector('.rescue-alert-copy strong');
+      var alertSub = rescueApp.querySelector('.rescue-alert-copy span');
+      if (alertTitle) {
+        alertTitle.textContent = isArR
+          ? 'نظّف آيفونك في وضع الطيران'
+          : 'Clean Your iPhone in Airplane Mode';
+      }
+      if (alertSub) {
+        alertSub.textContent = isArR
+          ? 'تنظيف صورك 100% على جهازك — بدون رفع للسحابة وبدون حساب.'
+          : '100% on-device photo cleanup — zero cloud uploads, zero accounts.';
+      }
+      if (rCta) {
+        try {
+          var pu = new URL(rCta.getAttribute('href') || '');
+          if (pu.hostname.indexOf('apps.apple.com') !== -1) {
+            pu.searchParams.set('ppid', isArR ? '05637560-c75e-43e3-8aec-3e1e2a436ad9' : 'b27506ad-ff91-4871-90e8-16bb42a2c604');
+            rCta.setAttribute('href', pu.toString());
+          }
+        } catch (_) {}
+      }
+    }
     var rDefaultHref = rCta ? (rCta.getAttribute('href') || 'https://apps.apple.com/app/id6814124358') : 'https://apps.apple.com/app/id6814124358';
     var R_WEB_TERMS_TEXT = isArR
       ? 'عرض 7 أيام بـ \u2066$2.99\u2069 ثم \u2066$29.99\u2069/سنة (دولار USD · آيفون واحد · رابط تفعيل فوري عبر البريد)'
