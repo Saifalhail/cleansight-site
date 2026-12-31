@@ -224,6 +224,8 @@
       }
       if (analyticsActive && ids.fbc) u.searchParams.set('metadata[fbc]', ids.fbc);
       if (analyticsActive && ids.fbp) u.searchParams.set('metadata[fbp]', ids.fbp);
+      var extId = analyticsActive ? getExternalId() : '';
+      if (extId) u.searchParams.set('metadata[external_id]', extId);
       if (pageAttr.gclid) u.searchParams.set('metadata[gclid]', pageAttr.gclid);
       if (pageAttr.rdt_cid) u.searchParams.set('metadata[rdt_cid]', pageAttr.rdt_cid);
       u.searchParams.set('metadata[cs_cid]', getClickId());
@@ -316,8 +318,9 @@
       fireMetaEvent('PageView', null, 'pv');
     }
     var pth = window.location.pathname || '/';
-    if (pth.indexOf('/quiz') !== -1 || pth.indexOf('/rescue') !== -1) {
-      fireMetaEvent('ViewContent', { content_name: pth.indexOf('/rescue') !== -1 ? 'web2app_rescue' : 'web2app_quiz', content_category: 'storage_diagnostic' }, 'vc');
+    if (pth.indexOf('/quiz') !== -1 || pth.indexOf('/rescue') !== -1 || pth.indexOf('/whatsapp-storage') !== -1) {
+      var vcName = pth.indexOf('/rescue') !== -1 ? 'web2app_rescue' : (pth.indexOf('/whatsapp-storage') !== -1 ? 'whatsapp_storage_audit' : 'web2app_quiz');
+      fireMetaEvent('ViewContent', { content_name: vcName, content_category: 'storage_diagnostic' }, 'vc');
     }
   };
   var fireRedditEvent = function (eventName, prefix) {
@@ -345,7 +348,7 @@
       fireRedditEvent('PageVisit', 'rpv');
     }
     var pth = window.location.pathname || '/';
-    if (pth.indexOf('/quiz') !== -1 || pth.indexOf('/rescue') !== -1) {
+    if (pth.indexOf('/quiz') !== -1 || pth.indexOf('/rescue') !== -1 || pth.indexOf('/whatsapp-storage') !== -1) {
       fireRedditEvent('ViewContent', 'rvc');
     }
   };
@@ -522,6 +525,7 @@
       !target.classList.contains('quiz-curr-pill') &&
       !target.classList.contains('rescue-tab') &&
       !target.classList.contains('panic-pill') &&
+      !target.classList.contains('wa-chip') &&
       trackId !== 'scam_check_submit' &&
       trackId !== 'icloud_receipt_png' &&
       trackId !== 'icloud_share_x' &&
@@ -530,7 +534,7 @@
     ) {
       trackEvent('web_cta_click', {
         track_id: trackId,
-        cta_target: href.indexOf('/tools') !== -1 || href.indexOf('/scam-check') !== -1 ? 'tool' : 'internal'
+        cta_target: href.indexOf('/tools') !== -1 || href.indexOf('/scam-check') !== -1 || href.indexOf('/whatsapp-storage') !== -1 ? 'tool' : 'internal'
       });
     }
   });
@@ -1482,10 +1486,14 @@
           fineEl.textContent = isArQ
             ? 'دفع الويب يحصّل \u2066$2.99\u2069 لمدة 7 أيام ثم \u2066$29.99\u2069/سنة بالدولار (آيفون واحد، رابط تفعيل فوري عبر البريد، إلغاء بأي وقت). صورك لا تغادر جهازك.'
             : 'Web checkout bills $2.99 for a 7-day pass, then $29.99/yr in USD (1 iPhone, instant email activation link, cancel anytime). Photos never leave your iPhone.';
+        } else if (activeStore === 'SA') {
+          fineEl.textContent = isArQ
+            ? ('الفحص مجاني. مدى الحياة ' + lifetimeText + ' مرة واحدة أو السنوي ' + annualText + '/سنة (' + perPhoneText + ' لكل جهاز لـ 6 أجهزة، دفعة واحدة شفافة حسب متجر App Store). صورك لا تغادر جهازك.')
+            : ('Scanning is free. Lifetime Pro is ' + lifetimeText + ' once or Annual ' + annualText + '/yr (' + perPhoneText + ' per phone for 6 iPhones; exact store pricing shown in App Store). Photos never leave your iPhone.');
         } else {
           fineEl.textContent = isArQ
-            ? ('الفحص مجاني. السنوي ' + annualText + '/سنة (' + perPhoneText + ' لكل جهاز لـ 6 أجهزة، تجربة 7 أيام) أو مدى الحياة ' + lifetimeText + ' مرة واحدة. صورك لا تغادر جهازك.')
-            : ('Scanning is free. Annual Pro is ' + annualText + '/yr (' + perPhoneText + ' per phone for 6 iPhones, 7-day trial) or Lifetime ' + lifetimeText + ' once. Photos never leave your iPhone.');
+            ? ('الفحص مجاني. السنوي ' + annualText + '/سنة (' + perPhoneText + ' لكل جهاز لـ 6 أجهزة، مع تجربة مجانية أو عرض السنة الأولى للمؤهلين) أو مدى الحياة ' + lifetimeText + ' مرة واحدة. صورك لا تغادر جهازك.')
+            : ('Scanning is free. Annual Pro is ' + annualText + '/yr (' + perPhoneText + ' per phone for 6 iPhones, with 7-day trial or Year-1 intro offer where eligible) or Lifetime ' + lifetimeText + ' once. Photos never leave your iPhone.');
         }
       }
       syncCurrencyPills();
@@ -1651,7 +1659,7 @@
     })();
     if (isPrivacyAngle) {
       rescueApp.setAttribute('data-angle', 'privacy');
-      var alertTitle = rescueApp.querySelector('.rescue-alert-copy strong');
+      var alertTitle = document.getElementById('rescueAlertTitle') || rescueApp.querySelector('.rescue-alert-copy h1, .rescue-alert-copy strong');
       var alertSub = rescueApp.querySelector('.rescue-alert-copy span');
       if (alertTitle) {
         alertTitle.textContent = isArR
@@ -1751,9 +1759,15 @@
         if (pp) pp.textContent = annualText + (isArR ? '/سنة' : '/yr');
         if (pps) pps.textContent = isArR ? (perPhone + ' لكل جهاز') : (perPhone + ' per phone');
         if (fp) {
-          fp.textContent = isArR
-            ? ('الفحص مجاني بالكامل (مع أول 5 صور مجانًا). السنوي ' + annualText + '/سنة (' + perPhone + ' لكل جهاز لـ 6 أجهزة، تجربة 7 أيام) أو مدى الحياة ' + lifetimeText + ' مرة واحدة. بدون حساب وصورك تبقى على جهازك.')
-            : ('Scanning is free (first 5-photo clean-up free). Annual Pro is ' + annualText + '/yr (' + perPhone + ' per phone for 6 family iPhones, 7-day trial) or Lifetime ' + lifetimeText + ' once. Zero account required; photos stay on-device.');
+          if (rStore === 'SA') {
+            fp.textContent = isArR
+              ? ('الفحص مجاني بالكامل (مع أول 5 صور مجانًا). مدى الحياة ' + lifetimeText + ' مرة واحدة أو السنوي ' + annualText + '/سنة (' + perPhone + ' لكل جهاز لـ 6 أجهزة، بأسعار App Store الشفافة). بدون حساب وصورك تبقى على جهازك.')
+              : ('Scanning is free (first 5-photo clean-up free). Lifetime Pro is ' + lifetimeText + ' once or Annual ' + annualText + '/yr (' + perPhone + ' per phone for 6 family iPhones; exact store pricing shown in App Store). Zero account required; photos stay on-device.');
+          } else {
+            fp.textContent = isArR
+              ? ('الفحص مجاني بالكامل (مع أول 5 صور مجانًا). السنوي ' + annualText + '/سنة (' + perPhone + ' لكل جهاز لـ 6 أجهزة، مع تجربة مجانية أو عرض السنة الأولى للمؤهلين) أو مدى الحياة ' + lifetimeText + ' مرة واحدة. بدون حساب وصورك تبقى على جهازك.')
+              : ('Scanning is free (first 5-photo clean-up free). Annual Pro is ' + annualText + '/yr (' + perPhone + ' per phone for 6 family iPhones, with 7-day trial or Year-1 intro offer where eligible) or Lifetime ' + lifetimeText + ' once. Zero account required; photos stay on-device.');
+          }
         }
       }
       rescueApp.querySelectorAll('.rescue-tab').forEach(function (b) {
@@ -1903,5 +1917,82 @@
       });
     });
     renderPanic();
+  }
+
+  // Interactive 1-Screen WhatsApp Phantom Storage & Double-Save Audit (/whatsapp-storage/ & /ar/whatsapp-storage/).
+  var waApp = document.getElementById('waCalcApp');
+  if (waApp) {
+    var isArWa = waApp.getAttribute('data-lang') === 'ar' || document.documentElement.lang === 'ar';
+    var waState = { groups: 'med', autosave: 'on', videos: 'med' };
+    var waGroupBase = { low: 1.8, med: 4.6, high: 9.2 };
+    var waVideoBase = { low: 1.6, med: 5.4, high: 12.5 };
+    var renderWaAudit = function () {
+      var gBase = waGroupBase[waState.groups] || 4.6;
+      var vBase = waVideoBase[waState.videos] || 5.4;
+      var saveOn = waState.autosave === 'on';
+      var dupGb = saveOn ? ((gBase + vBase) * 0.72) : (gBase * 0.22);
+      var vidGb = saveOn ? (vBase * 0.55) : (vBase * 0.48);
+      var total = Math.max(0.6, dupGb + vidGb);
+      var low = Math.max(0.5, total * 0.75);
+      var high = total * 1.25;
+      var resultClass = saveOn
+        ? ((waState.groups === 'high' || waState.videos === 'high' || total >= 12) ? 'high_double_save' : 'moderate_double_save')
+        : 'whatsapp_only';
+      var unit = isArWa ? ' جيجا' : ' GB';
+      var totEl = document.getElementById('waTotalGb');
+      var dupEl = document.getElementById('waDupGb');
+      var vidEl = document.getElementById('waVidGb');
+      var dupBar = document.getElementById('waDupBar');
+      var vidBar = document.getElementById('waVidBar');
+      var badgeEl = document.getElementById('waSeverityBadge');
+      var step1El = document.getElementById('waFixStep1');
+      if (totEl) totEl.textContent = low.toFixed(1) + ' – ' + high.toFixed(1) + unit;
+      if (dupEl) dupEl.textContent = dupGb.toFixed(1) + unit;
+      if (vidEl) vidEl.textContent = vidGb.toFixed(1) + unit;
+      var dupPct = Math.max(6, Math.min(94, Math.round((dupGb / total) * 100)));
+      var vidPct = Math.max(6, 100 - dupPct);
+      if (dupBar) dupBar.style.width = dupPct + '%';
+      if (vidBar) vidBar.style.width = vidPct + '%';
+      if (badgeEl) {
+        badgeEl.className = 'wa-badge ' + (saveOn ? 'is-warn' : 'is-ok');
+        if (resultClass === 'high_double_save') {
+          badgeEl.textContent = isArWa ? 'حفظ مزدوج مرتفع ×2' : 'High 2x Double-Save';
+        } else if (resultClass === 'moderate_double_save') {
+          badgeEl.textContent = isArWa ? 'حفظ مزدوج نشط' : 'Camera Roll Double-Save';
+        } else {
+          badgeEl.textContent = isArWa ? 'تراكم داخل واتساب' : 'WhatsApp Cache Focus';
+        }
+      }
+      if (step1El) {
+        if (saveOn) {
+          step1El.innerHTML = isArWa
+            ? 'أوقف التكرار القادم مجانًا: افتح <strong>إعدادات واتساب &larr; الدردشات</strong> وأوقف <strong>الحفظ في ألبوم الصور</strong>.'
+            : 'Stop future double-saves free: open <strong>WhatsApp Settings &rarr; Chats</strong> and turn off <strong>Save to Photos</strong>.';
+        } else {
+          step1El.innerHTML = isArWa
+            ? 'أحسنت بإيقافه! راجع فقط <strong>إعدادات واتساب &larr; التخزين والبيانات &larr; إدارة التخزين</strong> لحذف المقاطع المعاد توجيهها.'
+            : 'Nice — keep <strong>Save to Photos</strong> off in <strong>WhatsApp Settings &rarr; Chats</strong>, and review <strong>Manage Storage</strong> for forwarded clips.';
+        }
+      }
+      waApp.querySelectorAll('.wa-chip').forEach(function (chip) {
+        var k = chip.getAttribute('data-wa');
+        var v = chip.getAttribute('data-val');
+        var on = waState[k] === v;
+        chip.classList.toggle('is-active', on);
+        chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      return resultClass;
+    };
+    waApp.querySelectorAll('.wa-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var k = chip.getAttribute('data-wa');
+        var v = chip.getAttribute('data-val');
+        if (!k || !v) return;
+        waState[k] = v;
+        var rc = renderWaAudit();
+        trackEvent('web_tool_used', { tool_name: 'whatsapp_calc', action: k + '_' + v, result_class: rc });
+      });
+    });
+    renderWaAudit();
   }
 })();
