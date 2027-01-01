@@ -448,7 +448,7 @@ body.minimal-chrome main{flex:1 0 auto;display:flex;flex-direction:column}
 .quiz-curr-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .quiz-util-row .quiz-curr-bar{flex:none}
 .quiz-curr-bar[hidden]{display:none!important}
-.quiz-curr-select{appearance:none;-webkit-appearance:none;min-height:44px;min-width:76px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--surface2);color:var(--ink);font:700 13px/1 var(--font);text-align:center;text-align-last:center;cursor:pointer;transition:background .14s ease,border-color .14s ease,color .14s ease}
+.quiz-curr-select{appearance:none;-webkit-appearance:none;height:44px;min-height:44px;min-width:76px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--surface2);color:var(--ink);font:700 13px/42px var(--font);text-align:center;text-align-last:center;cursor:pointer;transition:background .14s ease,border-color .14s ease,color .14s ease}
 .quiz-curr-select:hover{border-color:var(--blue);background:var(--tint-blue-soft)}
 .quiz-curr-select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .quiz-curr-pill{appearance:none;border:1px solid var(--line2);background:var(--surface2);color:var(--ink2);font:700 13px/1 var(--font);padding:10px 14px;min-height:44px;border-radius:999px;cursor:pointer;transition:background .14s ease,border-color .14s ease,color .14s ease}
@@ -503,7 +503,7 @@ body.minimal-chrome main{flex:1 0 auto;display:flex;flex-direction:column}
   .web-checkout-terms{padding:5px 8px;font-size:10.5px;line-height:1.25}
   .quiz-bullets{font-size:11px;line-height:1.25;gap:2px}
   .quiz-util-row{gap:6px}
-  .quiz-curr-select{min-height:44px;min-width:68px;padding:0 10px;font-size:12px}
+  .quiz-curr-select{height:44px;min-height:44px;min-width:68px;padding:0 10px;font-size:12px;line-height:42px}
   #quizStoreCta{min-height:44px;padding:10px 14px;font-size:14.5px}
   .quiz-code-chip{padding:0 2px 0 8px;min-height:44px;font-size:10.5px;gap:4px}
   [dir="rtl"] .quiz-code-chip{padding:0 8px 0 2px}
