@@ -318,8 +318,12 @@
       fireMetaEvent('PageView', null, 'pv');
     }
     var pth = window.location.pathname || '/';
-    if (pth.indexOf('/quiz') !== -1 || pth.indexOf('/rescue') !== -1 || pth.indexOf('/whatsapp-storage') !== -1) {
-      var vcName = pth.indexOf('/rescue') !== -1 ? 'web2app_rescue' : (pth.indexOf('/whatsapp-storage') !== -1 ? 'whatsapp_storage_audit' : 'web2app_quiz');
+    if (pth.indexOf('/quiz') !== -1 || pth.indexOf('/rescue') !== -1 || pth.indexOf('/whatsapp-storage') !== -1 || pth.indexOf('/icloud-vs-clean') !== -1) {
+      var vcName = pth.indexOf('/rescue') !== -1
+        ? 'web2app_rescue'
+        : (pth.indexOf('/whatsapp-storage') !== -1
+          ? 'whatsapp_storage_audit'
+          : (pth.indexOf('/icloud-vs-clean') !== -1 ? 'icloud_vs_clean_calc' : 'web2app_quiz'));
       fireMetaEvent('ViewContent', { content_name: vcName, content_category: 'storage_diagnostic' }, 'vc');
     }
   };
@@ -348,7 +352,7 @@
       fireRedditEvent('PageVisit', 'rpv');
     }
     var pth = window.location.pathname || '/';
-    if (pth.indexOf('/quiz') !== -1 || pth.indexOf('/rescue') !== -1 || pth.indexOf('/whatsapp-storage') !== -1) {
+    if (pth.indexOf('/quiz') !== -1 || pth.indexOf('/rescue') !== -1 || pth.indexOf('/whatsapp-storage') !== -1 || pth.indexOf('/icloud-vs-clean') !== -1) {
       fireRedditEvent('ViewContent', 'rvc');
     }
   };
@@ -526,6 +530,7 @@
       !target.classList.contains('rescue-tab') &&
       !target.classList.contains('panic-pill') &&
       !target.classList.contains('wa-chip') &&
+      !target.classList.contains('ic-chip') &&
       trackId !== 'scam_check_submit' &&
       trackId !== 'icloud_receipt_png' &&
       trackId !== 'icloud_share_x' &&
@@ -534,7 +539,7 @@
     ) {
       trackEvent('web_cta_click', {
         track_id: trackId,
-        cta_target: href.indexOf('/tools') !== -1 || href.indexOf('/scam-check') !== -1 || href.indexOf('/whatsapp-storage') !== -1 ? 'tool' : 'internal'
+        cta_target: href.indexOf('/tools') !== -1 || href.indexOf('/scam-check') !== -1 || href.indexOf('/whatsapp-storage') !== -1 || href.indexOf('/icloud-vs-clean') !== -1 ? 'tool' : 'internal'
       });
     }
   });
@@ -1596,15 +1601,15 @@
   if (rescueApp) {
     var isArR = rescueApp.getAttribute('data-lang') === 'ar' || document.documentElement.lang === 'ar';
     var R_STORES = {
-      AE: { enSym: 'AED ', arSym: ' د.إ', arAfter: true, annual: 129.99, lifetime: 249.99 },
-      QA: { enSym: 'QAR ', arSym: ' ر.ق', arAfter: true, annual: 129.99, lifetime: 249.99 },
-      KW: { enSym: '$', arSym: '$', arAfter: false, annual: 34.99, lifetime: 69.99 },
-      US: { enSym: '$', arSym: '$', arAfter: false, annual: 39.99, lifetime: 69.99 },
+      AE: { enSym: 'AED ', arSym: ' د.إ', arAfter: true, annual: 129.99, lifetime: 249.99, deal: 69.99 },
+      QA: { enSym: 'QAR ', arSym: ' ر.ق', arAfter: true, annual: 129.99, lifetime: 249.99, deal: 69.99 },
+      KW: { enSym: '$', arSym: '$', arAfter: false, annual: 34.99, lifetime: 69.99, deal: 24.99 },
+      US: { enSym: '$', arSym: '$', arAfter: false, annual: 39.99, lifetime: 69.99, deal: 24.99 },
       UK: { enSym: '£', arSym: '£', arAfter: false, annual: 29.99, lifetime: 69.99 },
       CA: { enSym: 'CA$', arSym: 'CA$', arAfter: false, annual: 49.99, lifetime: 99.99 },
       AU: { enSym: 'A$', arSym: 'A$', arAfter: false, annual: 59.99, lifetime: 109.99 },
       NZ: { enSym: 'NZ$', arSym: 'NZ$', arAfter: false, annual: 64.99, lifetime: 119.99 },
-      SA: { enSym: 'SAR ', arSym: ' ر.س', arAfter: true, annual: 99.99, lifetime: 149.99 }
+      SA: { enSym: 'SAR ', arSym: ' ر.س', arAfter: true, annual: 99.99, lifetime: 149.99, deal: 69.99 }
     };
     var R_HOGS = isArR ? {
       dupes: { keepT: 'اللقطة الأوضح تلقائيًا', keepS: 'تحليل 100% على جهازك', remT: 'النسخ الإضافية', remS: 'تبقى 30 يومًا بالمحذوفة مؤخرًا', tag: 'فحص 30 ث', pct: 74, keepImg: '/assets/media/v11-rescue-keep-dupes-ar.webp', remImg: '/assets/media/v11-rescue-rem-dupes-ar.webp' },
@@ -1663,13 +1668,13 @@
       var alertSub = rescueApp.querySelector('.rescue-alert-copy span');
       if (alertTitle) {
         alertTitle.textContent = isArR
-          ? 'نظّف آيفونك في وضع الطيران'
-          : 'Clean Your iPhone in Airplane Mode';
+          ? 'نظّف آيفونك بخصوصية على جهازك'
+          : 'Clean Your iPhone Privately On-Device';
       }
       if (alertSub) {
         alertSub.textContent = isArR
-          ? 'تنظيف صورك 100% على جهازك — بدون رفع للسحابة وبدون حساب.'
-          : '100% on-device photo cleanup — zero cloud uploads, zero accounts.';
+          ? 'صورك لا تغادر آيفونك أبدًا — بدون رفع للسحابة وبدون حساب.'
+          : 'Photos never leave your iPhone — zero cloud uploads, zero accounts.';
       }
       if (rCta) {
         try {
@@ -1736,6 +1741,7 @@
       var pl = document.getElementById('rescuePlanLabel');
       var pp = document.getElementById('rescuePerPhone');
       var pps = document.getElementById('rescuePerPhoneSub');
+      var dm = document.getElementById('rescueDealMath');
       var fp = document.getElementById('rescueFinePrint');
       if (kt) kt.textContent = h.keepT;
       if (ks) ks.textContent = h.keepS;
@@ -1758,15 +1764,27 @@
         if (pl) pl.textContent = isArR ? 'السنوي · 6 أجهزة' : 'Annual · 6 iPhones';
         if (pp) pp.textContent = annualText + (isArR ? '/سنة' : '/yr');
         if (pps) pps.textContent = isArR ? (perPhone + ' لكل جهاز') : (perPhone + ' per phone');
+        if (dm) {
+          if (cfg.deal) {
+            var dealText = fmtRMoney(cfg.deal, cfg);
+            var dealPerPhone = fmtRMoney(cfg.deal / 72, cfg) + (isArR ? '/شهر' : '/mo');
+            dm.textContent = isArR
+              ? (dealText + ' · ' + dealPerPhone + ' × 6 أجهزة')
+              : (dealText + ' · ' + dealPerPhone + ' × 6 iPhones');
+          } else {
+            dm.textContent = isArR ? 'عرض السنة الأولى · 6 أجهزة' : 'Year-1 offer · 6 family iPhones';
+          }
+        }
         if (fp) {
           if (rStore === 'SA') {
             fp.textContent = isArR
-              ? ('الفحص مجاني بالكامل (مع أول 5 صور مجانًا). مدى الحياة ' + lifetimeText + ' مرة واحدة أو السنوي ' + annualText + '/سنة (' + perPhone + ' لكل جهاز لـ 6 أجهزة، بأسعار App Store الشفافة). بدون حساب وصورك تبقى على جهازك.')
-              : ('Scanning is free (first 5-photo clean-up free). Lifetime Pro is ' + lifetimeText + ' once or Annual ' + annualText + '/yr (' + perPhone + ' per phone for 6 family iPhones; exact store pricing shown in App Store). Zero account required; photos stay on-device.');
+              ? ('فحص مجاني (أول تنظيف حتى 5 عناصر مؤهلة مجانًا). مدى الحياة ' + lifetimeText + ' مرة واحدة أو السنوي ' + annualText + '/سنة (' + perPhone + ' لكل جهاز لـ 6 أجهزة، بأسعار App Store الشفافة). المساحة تقديرية؛ بدون حساب وصورك لا تغادر جهازك.')
+              : ('Free scan (first clean-up up to 5 eligible items free). Lifetime Pro ' + lifetimeText + ' once or Annual ' + annualText + '/yr (' + perPhone + ' per phone · 6 iPhones; exact store pricing in App Store). Estimated storage; zero account; photos never leave your iPhone.');
           } else {
+            var yr1Note = cfg.deal ? (fmtRMoney(cfg.deal, cfg) + ' Yr 1 with DEALS2027') : 'Yr-1 offer';
             fp.textContent = isArR
-              ? ('الفحص مجاني بالكامل (مع أول 5 صور مجانًا). السنوي ' + annualText + '/سنة (' + perPhone + ' لكل جهاز لـ 6 أجهزة، مع تجربة مجانية أو عرض السنة الأولى للمؤهلين) أو مدى الحياة ' + lifetimeText + ' مرة واحدة. بدون حساب وصورك تبقى على جهازك.')
-              : ('Scanning is free (first 5-photo clean-up free). Annual Pro is ' + annualText + '/yr (' + perPhone + ' per phone for 6 family iPhones, with 7-day trial or Year-1 intro offer where eligible) or Lifetime ' + lifetimeText + ' once. Zero account required; photos stay on-device.');
+              ? ('فحص مجاني (أول تنظيف حتى 5 عناصر مؤهلة مجانًا). السنوي ' + annualText + '/سنة (' + perPhone + ' لكل جهاز لـ 6 أجهزة، مع تجربة مجانية أو عرض السنة الأولى للمؤهلين) أو مدى الحياة ' + lifetimeText + '. المساحة تقديرية؛ بدون حساب وصورك لا تغادر جهازك.')
+              : ('Free scan (first clean-up up to 5 eligible items free). Annual Pro ' + annualText + '/yr (' + perPhone + ' per phone · 6 iPhones; 7-day trial or ' + yr1Note + ' where eligible) or Lifetime ' + lifetimeText + '. Estimated storage; zero account; photos never leave your iPhone.');
           }
         }
       }
@@ -1994,5 +2012,153 @@
       });
     });
     renderWaAudit();
+  }
+
+  // Interactive 1-Screen Viral iCloud+ Rent vs. CleanSight Calculator (/icloud-vs-clean/ & /ar/icloud-vs-clean/).
+  var icQuickApp = document.getElementById('icloudQuickApp');
+  if (icQuickApp) {
+    var isArIc = icQuickApp.getAttribute('data-lang') === 'ar' || document.documentElement.lang === 'ar';
+    var IC_CURRENCIES = {
+      USD: { enSym: '$', arSym: '$', arAfter: false, '50gb': 0.99, '200gb': 2.99, '2tb': 9.99, annual: 39.99, lifetime: 69.99 },
+      GBP: { enSym: '£', arSym: '£', arAfter: false, '50gb': 0.99, '200gb': 2.99, '2tb': 8.99, annual: 29.99, lifetime: 69.99 },
+      AED: { enSym: 'AED ', arSym: ' د.إ', arAfter: true, '50gb': 3.99, '200gb': 11.99, '2tb': 39.99, annual: 129.99, lifetime: 249.99 },
+      QAR: { enSym: 'QAR ', arSym: ' ر.ق', arAfter: true, '50gb': 3.69, '200gb': 10.99, '2tb': 36.99, annual: 129.99, lifetime: 249.99 },
+      SAR: { enSym: 'SAR ', arSym: ' ر.س', arAfter: true, '50gb': 3.99, '200gb': 12.99, '2tb': 44.99, annual: 99.99, lifetime: 149.99 },
+      CAD: { enSym: 'CA$', arSym: 'CA$', arAfter: false, '50gb': 1.29, '200gb': 3.99, '2tb': 12.99, annual: 49.99, lifetime: 99.99 },
+      AUD: { enSym: 'A$', arSym: 'A$', arAfter: false, '50gb': 1.49, '200gb': 4.49, '2tb': 14.99, annual: 59.99, lifetime: 109.99 }
+    };
+    var detectIcCurrency = function () {
+      try {
+        var tz = (Intl && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : '';
+        if (tz === 'Asia/Dubai') return 'AED';
+        if (tz === 'Asia/Qatar') return 'QAR';
+        if (tz === 'Asia/Riyadh') return 'SAR';
+        if (tz === 'Europe/London' || tz === 'Europe/Belfast' || tz === 'Europe/Jersey' || tz === 'Europe/Guernsey' || tz === 'Europe/Isle_of_Man') return 'GBP';
+        if (tz.indexOf('Australia/') === 0) return 'AUD';
+        if (tz.indexOf('Canada/') === 0 || /Toronto|Vancouver|Edmonton|Montreal|Winnipeg|Halifax|St_Johns|Regina|Moncton/.test(tz)) return 'CAD';
+      } catch (_) {}
+      return isArIc ? 'AED' : 'USD';
+    };
+    var icState = { tier: '200gb', phones: '4-6', currency: detectIcCurrency() };
+    var icCurrEl = document.getElementById('icQuickCurrency');
+    var fmtIcMoney = function (n, cfg) {
+      var num = Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (isArIc && cfg.arAfter) return num + cfg.arSym;
+      if (isArIc) return '\u2066' + cfg.arSym + num + '\u2069';
+      return cfg.enSym + num;
+    };
+    var renderIcQuick = function () {
+      var cfg = IC_CURRENCIES[icState.currency] || IC_CURRENCIES.USD;
+      var phoneCount = icState.phones === '1' ? 1 : (icState.phones === '2-3' ? 3 : 6);
+      var monthly = cfg[icState.tier] || cfg['200gb'];
+      // Apple iCloud+ 50 GB does not support Family Sharing (each iPhone pays separately); 200 GB & 2 TB share 1 family plan.
+      var cloudMultiplier = icState.tier === '50gb' ? phoneCount : 1;
+      var cloudFiveYr = monthly * 60 * cloudMultiplier;
+      var cleanLifetime = cfg.lifetime;
+      var savings = cloudFiveYr - cleanLifetime;
+      var perPhoneAnnual = cfg.annual / (phoneCount * 12);
+      var maxVal = Math.max(cloudFiveYr, cleanLifetime, 1);
+      var cloudPct = Math.max(12, Math.min(100, Math.round((cloudFiveYr / maxVal) * 100)));
+      var cleanPct = Math.max(12, Math.min(100, Math.round((cleanLifetime / maxVal) * 100)));
+
+      var tierName = icState.tier === '50gb' ? '50 GB' : (icState.tier === '2tb' ? '2 TB' : '200 GB');
+      var savLabelEl = document.getElementById('icQuickSavingsLabel');
+      var savEl = document.getElementById('icQuickSavings');
+      var badgeEl = document.getElementById('icQuickBadge');
+      var cloudLblEl = document.getElementById('icQuickCloudLabel');
+      var cloudTotEl = document.getElementById('icQuickCloudTotal');
+      var cloudBarEl = document.getElementById('icQuickCloudBar');
+      var cleanLblEl = document.getElementById('icQuickCleanLabel');
+      var cleanTotEl = document.getElementById('icQuickCleanTotal');
+      var cleanBarEl = document.getElementById('icQuickCleanBar');
+      var annualEl = document.getElementById('icQuickAnnualNote');
+
+      if (savings > 0) {
+        var pctSaved = Math.round((savings / cloudFiveYr) * 100);
+        if (savLabelEl) savLabelEl.textContent = isArIc ? 'التوفير التقديري خلال 5 سنوات' : 'Estimated 5-year savings';
+        if (savEl) savEl.textContent = fmtIcMoney(savings, cfg);
+        if (badgeEl) {
+          badgeEl.className = 'wa-badge is-ok';
+          badgeEl.textContent = isArIc
+            ? ('توفير ' + pctSaved + '% · ' + (phoneCount === 1 ? 'جهاز واحد' : (phoneCount + ' أجهزة')))
+            : ('Save ' + pctSaved + '% · ' + (phoneCount === 1 ? '1 iPhone' : (phoneCount + ' iPhones')));
+        }
+      } else {
+        var avoid200 = (cfg['200gb'] * 60) - cleanLifetime;
+        if (savLabelEl) savLabelEl.textContent = isArIc ? 'بدل الترقية إلى 200 GB (5 سنوات)' : 'Avoid 200 GB tier jump (5 yrs)';
+        if (savEl) savEl.textContent = fmtIcMoney(avoid200, cfg);
+        if (badgeEl) {
+          badgeEl.className = 'wa-badge is-ok';
+          badgeEl.textContent = isArIc ? 'يشمل حتى 6 أجهزة عائلية' : 'Covers up to 6 iPhones';
+        }
+      }
+
+      if (cloudLblEl) {
+        if (icState.tier === '50gb' && phoneCount > 1) {
+          cloudLblEl.textContent = isArIc
+            ? ('اشتراك \u2066iCloud+ 50 GB\u2069 (60 شهرًا × ' + phoneCount + ' أجهزة)')
+            : ('iCloud+ 50 GB (60 mos × ' + phoneCount + ' individual plans)');
+        } else {
+          cloudLblEl.textContent = isArIc
+            ? ('اشتراك \u2066iCloud+ ' + tierName + '\u2069 (60 شهرًا)')
+            : ('iCloud+ ' + tierName + ' (60 months)');
+        }
+      }
+      if (cloudTotEl) cloudTotEl.textContent = fmtIcMoney(cloudFiveYr, cfg);
+      if (cloudBarEl) cloudBarEl.style.width = cloudPct + '%';
+
+      if (cleanLblEl) {
+        cleanLblEl.textContent = isArIc
+          ? ('\u2066CleanSight\u2069 مدى الحياة (مرة واحدة · ' + (phoneCount === 1 ? 'حتى 6 أجهزة' : (phoneCount + ' أجهزة')) + ')')
+          : ('CleanSight Lifetime (once · ' + (phoneCount === 1 ? 'up to 6 iPhones' : (phoneCount + ' iPhones')) + ')');
+      }
+      if (cleanTotEl) cleanTotEl.textContent = fmtIcMoney(cleanLifetime, cfg);
+      if (cleanBarEl) cleanBarEl.style.width = cleanPct + '%';
+
+      if (annualEl) {
+        var annStr = fmtIcMoney(cfg.annual, cfg);
+        var perStr = fmtIcMoney(perPhoneAnnual, cfg);
+        if (isArIc) {
+          annualEl.textContent = phoneCount === 1
+            ? ('أو الباقة السنوية: ' + annStr + '/سنة (' + perStr + '/شهر — وتشمل حتى 6 أجهزة عائلية) مع حاجب Safari وفلتر SMS.')
+            : ('أو الباقة السنوية العائلية: ' + annStr + '/سنة (' + perStr + '/شهر لكل آيفون × ' + phoneCount + ' أجهزة) مع حاجب Safari وفلتر SMS.');
+        } else {
+          annualEl.textContent = phoneCount === 1
+            ? ('Or Annual Pro: ' + annStr + '/yr (' + perStr + '/mo — Family Sharing covers up to 6 iPhones) + Safari Blocker & SMS Filter.')
+            : ('Or Family Annual: ' + annStr + '/yr (' + perStr + '/mo per iPhone across ' + phoneCount + ' devices) + Safari Blocker & SMS Filter.');
+        }
+      }
+
+      if (icCurrEl && icCurrEl.value !== icState.currency) icCurrEl.value = icState.currency;
+      icQuickApp.querySelectorAll('.ic-chip').forEach(function (chip) {
+        var k = chip.getAttribute('data-ic');
+        var v = chip.getAttribute('data-val');
+        var on = icState[k] === v;
+        chip.classList.toggle('is-active', on);
+        chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      return icState.tier + '_' + icState.phones.replace('-', '_');
+    };
+
+    icQuickApp.querySelectorAll('.ic-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var k = chip.getAttribute('data-ic');
+        var v = chip.getAttribute('data-val');
+        if (!k || !v) return;
+        icState[k] = v;
+        var rc = renderIcQuick();
+        trackEvent('web_tool_used', { tool_name: 'icloud_calc', action: k + '_' + v.replace('-', '_'), result_class: rc });
+      });
+    });
+    if (icCurrEl) {
+      icCurrEl.addEventListener('change', function () {
+        var next = icCurrEl.value;
+        if (!next || !IC_CURRENCIES[next] || next === icState.currency) return;
+        icState.currency = next;
+        var rc = renderIcQuick();
+        trackEvent('web_tool_used', { tool_name: 'icloud_calc', action: 'currency_' + next.toLowerCase(), result_class: rc });
+      });
+    }
+    renderIcQuick();
   }
 })();

@@ -676,3 +676,31 @@ body.minimal-chrome main{flex:1 0 auto;display:flex;flex-direction:column}
   .wa-fix-list li{font-size:10.5px;line-height:1.22}
 }
 
+/* rescue DEALS2027 Year-1 6-iPhone math stack + 1-screen iCloud+ vs CleanSight tool (/icloud-vs-clean/ & /ar/icloud-vs-clean/) */
+.quiz-code-text.rescue-code-stack{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:4px 0}
+.rescue-deal-head{display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap;white-space:nowrap;line-height:1.18}
+.rescue-deal-math{font-size:11px;font-weight:700;color:var(--green);line-height:1.15;text-align:start;white-space:nowrap}
+.ic-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ic-head-row .wa-head{min-width:0;flex:1 1 auto}
+.ic-curr-bar{flex:none}
+.ic-save-big{color:var(--green)}
+.ic-annual-strip{padding-top:6px;border-top:1px solid var(--line);font-size:12px;font-weight:600;color:var(--ink2);line-height:1.34}
+@media(max-width:600px){
+  .quiz-code-text.rescue-code-stack{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:3px 0}
+  .rescue-deal-math{font-size:9px;line-height:1.14;white-space:normal}
+  .rescue-card .quiz-curr-select{min-width:58px;padding:0 7px}
+  .rescue-card .quiz-copy-btn{padding:0 7px}
+  .ic-head-row{gap:8px}
+  .ic-annual-strip{font-size:11px;line-height:1.28;padding-top:5px}
+  #icloudStoreCta{min-height:44px;padding:10px 14px;font-size:14.5px}
+}
+@media(max-height:690px) and (max-width:600px){
+  .ic-card{padding:8px 10px;gap:6px}
+  .ic-annual-strip{font-size:10.5px;line-height:1.22;padding-top:4px}
+}
+@media(max-height:600px) and (max-width:600px){
+  .rescue-deal-math{font-size:8.5px;line-height:1.1}
+  .quiz-curr-select{min-width:58px;padding:0 7px}
+  .quiz-copy-btn{padding:0 6px;font-size:10.5px}
+}
+
