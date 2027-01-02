@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/site.css?v=342e9cdba4">
+  <link rel="stylesheet" href="/assets/site.css?v=3d12d23b64">
   <meta name="facebook-domain-verification" content="xgok58yxxvvdk5sc6lkqz747cpjit7">
   <link rel="preload" as="image" href="/assets/media/hero.jpg" fetchpriority="high">
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","@id":"https://cleansight.ai/#org","name":"CleanSight","url":"https://cleansight.ai/","logo":"https://cleansight.ai/assets/mark.png","email":"support@cleansight.ai","sameAs":["https://apps.apple.com/app/id6814124358","https://www.youtube.com/@cleansightapp","https://www.trustpilot.com/review/cleansight.ai","https://www.saashub.com/cleansight"]},{"@context":"https://schema.org","@type":"WebSite","name":"CleanSight","url":"https://cleansight.ai/","inLanguage":["en","ar"],"publisher":{"@id":"https://cleansight.ai/#org"}},{"@context":"https://schema.org","@type":"MobileApplication","name":"CleanSight: Storage Cleaner","operatingSystem":"iOS 18+","applicationCategory":"UtilitiesApplication","inLanguage":["en","ar"],"url":"https://cleansight.ai/","installUrl":"https://apps.apple.com/app/id6814124358","image":"https://cleansight.ai/assets/mark.png","description":"On-device iPhone storage cleaner and security suite: find duplicate and similar photos, blurry shots, screenshots and large videos, plus block Safari ads, filter SMS scams offline and lock sensitive screenshots in a Face ID Vault. No account required; photos never leave your iPhone.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free to download and scan; first quick-scan results and first 5-photo clean-up free; Monthly, Annual with 7-day trial, or one-time Lifetime Pro"},"publisher":{"@id":"https://cleansight.ai/#org"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is CleanSight?","acceptedAnswer":{"@type":"Answer","text":"CleanSight is a native iOS 18+ storage cleaner and On-Device Security Suite for iPhone and iPad. It finds duplicate, similar and blurry photos, screenshots and large videos, compresses videos, and includes a Privacy Scan, Face ID Vault, native Safari Ad Blocker, offline English and Arabic SMS Scam Filter, Password Breach Check and Wi-Fi Safety Inspector \u2014 with no account required."}},{"@type":"Question","name":"Do my photos leave my iPhone?","acceptedAnswer":{"@type":"Answer","text":"No. Finding duplicates, spotting blur and reading text in screenshots all run on your iPhone with no CleanSight account. Anonymous usage stats, crash reports and subscription status are processed as described in the privacy policy, never your photos or text messages."}},{"@type":"Question","name":"How much does CleanSight cost?","acceptedAnswer":{"@type":"Answer","text":"Scanning is free, and your first quick-scan results plus first clean-up of up to 5 photos are free. Full access is available via transparent plans, cancel anytime in Settings \u2014 including Monthly ($4.99/mo or localized GCC pricing), Annual ($39.99/yr with a 7-day free trial) or one-time Lifetime ($69.99)."}},{"@type":"Question","name":"How do the Safari Blocker and SMS Scam Filter work privately?","acceptedAnswer":{"@type":"Answer","text":"Both run inside Apple's native iOS extension sandboxes with zero server calls. Safari applies bundled blocking rules inside WebKit without sharing browsing history, and the SMS filter evaluates unknown-sender messages completely offline."}}]}]</script>
@@ -140,22 +140,29 @@
 </section>
 
 <section id="swipe" class="below">
-  <div class="wrap">
-    <div class="swipe-row">
-      <div class="stage reveal">
-        <video class="motion swipe" muted loop playsinline preload="none" width="480" height="480"
-          poster="/assets/media/swipe.jpg" data-src="/assets/media/swipe.mp4"
-          aria-label="A deck of photos. One card slides right to keep, the next slides left to delete."></video>
-      </div>
-      <div class="section-head reveal" style="margin-bottom:0">
-        <span class="chapter">You decide</span>
-        <h2>Swipe to keep or delete.</h2>
-        <ul class="checks">
-          <li><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> You review everything before it goes. Tap any photo to preview it full-size.</li>
-          <li><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Removed photos move to Recently Deleted, where iOS holds them for 30 days.</li>
-        </ul>
-      </div>
+  <div class="wrap split flip">
+    <div class="section-head reveal">
+      <span class="chapter">Redesigned in 1.2.3</span>
+      <h2>Compare copies side by side before anything moves.</h2>
+      <p class="lead">Start a scan or open any tool straight from the redesigned Home screen. Keep the sharpest original protected, tap to compare side by side, and review every item before moving copies to Recently Deleted.</p>
+      <ul class="checks">
+        <li><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> You review everything before it goes. Tap either photo to inspect full-size or keep both.</li>
+        <li><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Removed copies move to iOS Recently Deleted for 30 days — nothing is permanently wiped silently.</li>
+      </ul>
     </div>
+    <div class="slide-card reveal"><img src="/assets/media/slide-en-compare.jpg" width="660" height="1434" loading="lazy" decoding="async" alt="CleanSight 1.2.3 side-by-side copy comparison showing Keep protected original and Remove extra copy."></div>
+  </div>
+</section>
+
+<section id="home-ui" class="below">
+  <div class="wrap split">
+    <div class="section-head reveal">
+      <span class="chapter">Clear storage gauge</span>
+      <h2>See what's taking up space in one tap.</h2>
+      <p class="lead">A calm storage breakdown shows your estimated Photos, Videos, and Other usage at a glance, with quick tools for Compress, Contacts, Files, and Privacy Scan right underneath.</p>
+      <p style="margin-top:8px"><a class="btn btn-glass" href="/icloud-vs-clean/">Compare iCloud+ vs CleanSight</a></p>
+    </div>
+    <div class="slide-card reveal"><img src="/assets/media/slide-en-home.jpg" width="660" height="1434" loading="lazy" decoding="async" alt="CleanSight 1.2.3 redesigned Home screen showing estimated storage gauge, Scan photos button, and Quick tools."></div>
   </div>
 </section>
 
@@ -234,7 +241,7 @@
     <div class="section-head reveal">
       <span class="chapter">Pricing</span>
       <h2>Scan free. Clean up with Pro.</h2>
-      <p class="lead">Your first quick-scan results and first 5-photo clean-up are free. Further results, full clean-up and Pro security extensions unlock on transparent plans you can cancel anytime in Settings.</p>
+      <p class="lead">Your first quick-scan results and first clean-up of up to 5 eligible items are free. Further results, full clean-up and Pro security extensions unlock on transparent plans you can cancel anytime in Settings.</p>
     </div>
     <div class="plans">
       <div class="plan glass reveal"><span class="name">Monthly</span><div class="price">$4.99 <small>a month</small></div><span class="per-phone">Flexible · Cancel anytime</span><p>Full cleanup &amp; security suite without a long commitment. Cancel any time in Apple Settings.</p></div>
@@ -284,6 +291,6 @@
       <nav aria-label="Footer"><a href="/features/">Features</a><a href="/reviews/">Reviews &amp; Proof</a><a href="/how-it-works/">How it works</a><a href="/guides/">Guides</a><a href="/tools/">Free Tools</a><a href="/scam-check/">SMS Scam Checker</a><a href="/press/">Press</a><a href="/contact/">Contact</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/eula/">EULA</a><a href="/data-deletion/">Data &amp; deletion</a><a href="/cookies/">Cookies</a><a href="/ar/">العربية</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=342e9cdba4" defer></script>
+  <script src="/assets/site.js?v=3d12d23b64" defer></script>
 </body>
 </html>

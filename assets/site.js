@@ -1493,12 +1493,12 @@
             : 'Web checkout bills $2.99 for a 7-day pass, then $29.99/yr in USD (1 iPhone, instant email activation link, cancel anytime). Photos never leave your iPhone.';
         } else if (activeStore === 'SA') {
           fineEl.textContent = isArQ
-            ? ('الفحص مجاني. مدى الحياة ' + lifetimeText + ' مرة واحدة أو السنوي ' + annualText + '/سنة (' + perPhoneText + ' لكل جهاز لـ 6 أجهزة، دفعة واحدة شفافة حسب متجر App Store). صورك لا تغادر جهازك.')
-            : ('Scanning is free. Lifetime Pro is ' + lifetimeText + ' once or Annual ' + annualText + '/yr (' + perPhoneText + ' per phone for 6 iPhones; exact store pricing shown in App Store). Photos never leave your iPhone.');
+            ? ('الفحص مجاني (مع أول تنظيف حتى 5 عناصر مؤهلة مجانًا). مدى الحياة ' + lifetimeText + ' مرة واحدة أو السنوي ' + annualText + '/سنة (' + perPhoneText + ' لكل جهاز لـ 6 أجهزة، دفعة واحدة شفافة حسب متجر App Store). صورك لا تغادر جهازك.')
+            : ('Scanning is free (first clean-up up to 5 eligible items free). Lifetime Pro is ' + lifetimeText + ' once or Annual ' + annualText + '/yr (' + perPhoneText + ' per phone for 6 iPhones; exact store pricing shown in App Store). Photos never leave your iPhone.');
         } else {
           fineEl.textContent = isArQ
-            ? ('الفحص مجاني. السنوي ' + annualText + '/سنة (' + perPhoneText + ' لكل جهاز لـ 6 أجهزة، مع تجربة مجانية أو عرض السنة الأولى للمؤهلين) أو مدى الحياة ' + lifetimeText + ' مرة واحدة. صورك لا تغادر جهازك.')
-            : ('Scanning is free. Annual Pro is ' + annualText + '/yr (' + perPhoneText + ' per phone for 6 iPhones, with 7-day trial or Year-1 intro offer where eligible) or Lifetime ' + lifetimeText + ' once. Photos never leave your iPhone.');
+            ? ('الفحص مجاني (مع أول تنظيف حتى 5 عناصر مؤهلة مجانًا). السنوي ' + annualText + '/سنة (' + perPhoneText + ' لكل جهاز لـ 6 أجهزة، مع تجربة مجانية أو عرض السنة الأولى للمؤهلين) أو مدى الحياة ' + lifetimeText + ' مرة واحدة. صورك لا تغادر جهازك.')
+            : ('Scanning is free (first clean-up up to 5 eligible items free). Annual Pro is ' + annualText + '/yr (' + perPhoneText + ' per phone for 6 iPhones, with 7-day trial or Year-1 intro offer where eligible) or Lifetime ' + lifetimeText + ' once. Photos never leave your iPhone.');
         }
       }
       syncCurrencyPills();

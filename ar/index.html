@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/site.css?v=342e9cdba4">
+  <link rel="stylesheet" href="/assets/site.css?v=3d12d23b64">
   <meta name="facebook-domain-verification" content="xgok58yxxvvdk5sc6lkqz747cpjit7">
   <link rel="preload" as="image" href="/assets/media/hero.jpg" fetchpriority="high">
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","@id":"https://cleansight.ai/#org","name":"CleanSight","url":"https://cleansight.ai/","logo":"https://cleansight.ai/assets/mark.png","email":"support@cleansight.ai","sameAs":["https://apps.apple.com/app/id6814124358","https://www.youtube.com/@cleansightapp","https://www.trustpilot.com/review/cleansight.ai","https://www.saashub.com/cleansight"]},{"@context":"https://schema.org","@type":"WebSite","name":"CleanSight","url":"https://cleansight.ai/","inLanguage":["en","ar"],"publisher":{"@id":"https://cleansight.ai/#org"}},{"@context":"https://schema.org","@type":"MobileApplication","name":"CleanSight: Storage Cleaner","operatingSystem":"iOS 18+","applicationCategory":"UtilitiesApplication","inLanguage":["en","ar"],"url":"https://cleansight.ai/","installUrl":"https://apps.apple.com/app/id6814124358","image":"https://cleansight.ai/assets/mark.png","description":"On-device iPhone storage cleaner and security suite: find duplicate and similar photos, blurry shots, screenshots and large videos, plus block Safari ads, filter SMS scams offline and lock sensitive screenshots in a Face ID Vault. No account required; photos never leave your iPhone.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free to download and scan; first quick-scan results and first 5-photo clean-up free; Monthly, Annual with 7-day trial, or one-time Lifetime Pro"},"publisher":{"@id":"https://cleansight.ai/#org"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"ما هو تطبيق CleanSight؟","acceptedAnswer":{"@type":"Answer","text":"CleanSight هو تطبيق أصلي لنظام iOS لتنظيف مساحة الآيفون وحماية الخصوصية على الجهاز مباشرة دون حساب. يعثر على الصور المكررة والمتشابهة والضبابية والفيديوهات الكبيرة ويضغطها، ويضم فحص الخصوصية وخزنة Face ID وحاجب إعلانات Safari وفلتر رسائل الاحتيال بالعربية والإنجليزية دون إنترنت."}},{"@type":"Question","name":"هل تُرفع صوري أو رسائلي إلى الإنترنت؟","acceptedAnswer":{"@type":"Answer","text":"لا أبدًا. تحليل الصور والفيديوهات وقراءة لقطات الشاشة وفلترة الرسائل النصية تتم بالكامل على جهاز الآيفون ولا يوجد حساب مستخدم. تُرسل فقط إحصائيات استخدام وتقارير أعطال وبيانات اشتراك App Store كما هو موضح في سياسة الخصوصية."}},{"@type":"Question","name":"كم سعر تطبيق CleanSight وهل يوجد فحص مجاني؟","acceptedAnswer":{"@type":"Answer","text":"الفحص مجاني تمامًا مع نتائج أول فحص سريع وأول تنظيف حتى 5 صور مجانًا قبل الترقية. تتوفر خطط شفافة بالعملة المحلية في متجر Apple (الإمارات، قطر، الكويت، والسعودية) يمكنك إلغاؤها بأي وقت من الإعدادات، وتشمل الباقة السنوية مع تجربة مجانية ومشاركة عائلية لـ 6 أجهزة، أو الشهرية، أو مدى الحياة."}},{"@type":"Question","name":"هل الحذف يفرّغ المساحة فورًا وهل يمكن استعادة الصور؟","acceptedAnswer":{"@type":"Answer","text":"كل عملية حذف جماعي تمر بخطوة مراجعة وتأكيد منك، وينقل نظام iOS الصور المحذوفة إلى ألبوم المحذوفة مؤخرًا لمدة 30 يومًا حتى لا تفقد شيئًا بالخطأ."}}]}]</script>
@@ -139,6 +139,33 @@
   </div>
 </section>
 
+<section id="compare-ui" class="below">
+  <div class="wrap split flip">
+    <div class="section-head reveal">
+      <span class="chapter">تصميم جديد في 1.2.3</span>
+      <h2>قارن النسخ جنبًا إلى جنب قبل حذف أي شيء.</h2>
+      <p class="lead">ابدأ الفحص أو افتح أي أداة مباشرة من الشاشة الرئيسية الجديدة. تحمي النسخة الأفضل تلقائيًا، وتقارن النسخ الإضافية بوضوح، وتراجع كل عنصر قبل نقله إلى المحذوفة مؤخرًا لمدة 30 يومًا.</p>
+      <ul class="checks">
+        <li><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> الصورة الأصلية تبقى محمية، ويمكنك الضغط على أي صورة لتكبيرها أو الاحتفاظ بالصورتين.</li>
+        <li><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> العناصر المحذوفة تنتقل إلى ألبوم المحذوفة مؤخرًا في <span dir="ltr">iOS</span> لمدة 30 يومًا دون حذف نهائي مفاجئ.</li>
+      </ul>
+    </div>
+    <div class="slide-card reveal"><img src="/assets/media/slide-ar-compare.jpg" width="660" height="1434" loading="lazy" decoding="async" alt="شاشة مقارنة النسخ في CleanSight 1.2.3 بالواجهة العربية: إبقاء الأصل وإزالة النسخة الإضافية."></div>
+  </div>
+</section>
+
+<section id="home-ui" class="below">
+  <div class="wrap split">
+    <div class="section-head reveal">
+      <span class="chapter">قياس واضح للتخزين</span>
+      <h2>اعرف ما الذي يشغل مساحة جهازك بنظرة واحدة.</h2>
+      <p class="lead">توزيع تقديري واضح للصور والفيديوهات والملفات الأخرى مع وصول سريع لأدوات الضغط وجهات الاتصال والملفات وفحص الخصوصية — وكل تحليل صورك يبقى على آيفونك.</p>
+      <p style="margin-top:8px"><a class="btn btn-glass" href="/ar/icloud-vs-clean/">قارن iCloud+ مقابل CleanSight</a></p>
+    </div>
+    <div class="slide-card reveal"><img src="/assets/media/slide-ar-home.jpg" width="660" height="1434" loading="lazy" decoding="async" alt="الشاشة الرئيسية الجديدة في CleanSight 1.2.3 بالواجهة العربية تعرض مؤشر المساحة التقديري وأدوات التنظيف السريعة."></div>
+  </div>
+</section>
+
 <section id="privacy-scan" class="below">
   <div class="wrap split flip">
     <div class="section-head reveal">
@@ -224,7 +251,7 @@
     <div class="section-head reveal"><span class="chapter">أسئلة شائعة</span><h2>إجابات واضحة ومباشرة.</h2></div>
     <details open><summary>ما هو تطبيق <span dir="ltr">CleanSight</span>؟</summary><p>تطبيق أصلي لنظام <span dir="ltr">iOS</span> لتنظيف مساحة الآيفون وحماية الخصوصية على جهازك مباشرة دون إنشاء حساب. يجمع الصور المكررة والمتشابهة والضبابية والفيديوهات الكبيرة ويضغطها، ويضم فحص الخصوصية وخزنة <span dir="ltr">Face ID</span> وحاجب إعلانات <span dir="ltr">Safari</span> وفلتر رسائل الاحتيال بالعربية والإنجليزية دون إنترنت.</p></details>
     <details><summary>هل تُرفع صوري أو رسائلي إلى الإنترنت؟</summary><p>لا أبدًا. فحص الصور والفيديوهات وقراءة النصوص في لقطات الشاشة وفلترة الرسائل النصية كلها تعمل محليًا على الآيفون. تُعالج فقط إحصائيات استخدام وتقارير أعطال وحالة اشتراك <span dir="ltr">App Store</span> كما هو موضح في <a href="/privacy/">سياسة الخصوصية</a>.</p></details>
-    <details><summary>ما الذي يتيحه الفحص المجاني وما الذي يتطلب <span dir="ltr">Pro</span>؟</summary><p>الفحص مجاني بالكامل، ونتائج أول فحص سريع وأول تنظيف حتى 5 صور مجانية تمامًا. بعد ذلك يفتح <span dir="ltr">Pro</span> التنظيف الكامل ومزايا الأمان بخطط شفافة يمكنك إلغاؤها بأي وقت من إعدادات <span dir="ltr">Apple</span>.</p></details>
+    <details><summary>ما الذي يتيحه الفحص المجاني وما الذي يتطلب <span dir="ltr">Pro</span>؟</summary><p>الفحص مجاني بالكامل، ونتائج أول فحص سريع وأول تنظيف حتى 5 عناصر مؤهلة مجانية تمامًا. بعد ذلك يفتح <span dir="ltr">Pro</span> التنظيف الكامل ومزايا الأمان بخطط شفافة يمكنك إلغاؤها بأي وقت من إعدادات <span dir="ltr">Apple</span>.</p></details>
     <details><summary>هل يمكن حذف صورة بالخطأ؟</summary><p>لا يتم أي حذف جماعي دون خطوة مراجعة وتأكيد منك، ويبقي <span dir="ltr">iOS</span> الصور المحذوفة في ألبوم المحذوفة مؤخرًا لمدة 30 يومًا.</p></details>
   </div>
 </section>
@@ -255,6 +282,6 @@
       <nav aria-label="Footer"><a href="/ar/">الرئيسية</a><a href="/ar/reviews/">التحقق والمراجعة</a><a href="/ar/guides/">الأدلة</a><a href="/ar/tools/">أدوات مجانية</a><a href="/ar/scam-check/">فحص رسائل الاحتيال</a><a href="/press/">للإعلام</a><a href="/contact/">تواصل</a><a href="/support/">الدعم</a><a href="/privacy/">الخصوصية</a><a href="/terms/">الشروط</a><a href="/">English</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=342e9cdba4" defer></script>
+  <script src="/assets/site.js?v=3d12d23b64" defer></script>
 </body>
 </html>
